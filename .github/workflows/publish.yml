@@ -15,14 +15,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           registry-url: https://registry.npmjs.org
           cache: npm
-      # Node 22 bundles npm 10.x. Keep the CLI current so the registry does not
-      # reject a stale client, and so trusted publishing is available once it
-      # can be configured (see the publish step).
+      # Trusted publishing (OIDC) needs npm >= 11.5.1 on Node >= 22.14.
       - name: Upgrade npm
-        run: npm install -g npm@latest
+        run: |
+          npm install -g npm@latest
+          npm --version
 
       - run: npm ci
       - run: npm run lint
@@ -40,16 +40,8 @@ jobs:
             exit 1
           fi
 
-      # No --provenance on the first publish. Trusted publishing (OIDC) has to
-      # be configured against a package that already exists on npmjs.com, so it
-      # is unavailable until 0.1.0 is up — and a classic token combined with
-      # --provenance is precisely the combination npm is now restricting
-      # (https://gh.io/npm-gat-bypass2fa-deprecation). Add --provenance back in
-      # a follow-up once trusted publishing is enabled for the package, and
-      # drop the token at the same time.
+      # npm trusted publishing (OIDC): no npm token. The job's id-token: write
+      # permission lets npm exchange a GitHub OIDC token for a short-lived
+      # publish token. Trusted publisher on npmjs.com: repo certifieddata/verify,
+      # workflow publish.yml, no environment. Provenance is attached automatically.
       - run: npm publish --access public
-        env:
-          # The repo secret is NPM_ACCESS_TOKEN. This previously read
-          # NPM_TOKEN, which is not set — so a release-triggered publish would
-          # have authenticated as nobody and failed.
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_ACCESS_TOKEN }}
