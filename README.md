@@ -44,6 +44,57 @@ together at the moment of signing. It does **not** establish that the policy was
 a good one, that any control was effective, or that anyone is compliant with any
 regulation.
 
+## Certified Dataset Records and Croissant
+
+Version 0.2.0 adds the [Certified Dataset Record (CDR) v1](https://certifieddata.io/spec/cdr/v1):
+a signed list of a dataset's files and hashes, a short account of where the data
+came from, an assurance level (`fingerprinted`, `attested`, `generated` or
+`reviewed`), and a required list of what the record does **not** prove.
+
+It also reads [Croissant](https://docs.mlcommons.org/croissant/docs/croissant-spec-1.1.html)
+files, the dataset metadata Hugging Face, Kaggle and OpenML publish, when they carry
+a record under the `cdr:` vocabulary. The verifier checks the signed record, then
+checks that each Croissant `FileObject` hash agrees with it.
+
+```bash
+# a record plus the folder its files are in
+npx --package @certifieddata/verify cd-verify dataset.cdr.json --dir ./data
+
+# a Croissant file with a cdr:record block
+npx --package @certifieddata/verify cd-verify croissant.json --dir ./data
+
+# many records at once (what the pre-commit hook runs)
+npx --package @certifieddata/verify cdr-verify data/*.cdr.json
+```
+
+Test vectors with a published test key live in [`fixtures/cdr/`](fixtures/cdr/).
+Regenerate them with `npm run vectors`.
+
+### pre-commit
+
+```yaml
+repos:
+  - repo: https://github.com/certifieddata/verify
+    rev: v0.2.0
+    hooks:
+      - id: cdr-verify             # records and the data files beside them
+      # - id: cdr-verify-record-only  # signature and manifest only
+```
+
+### Library
+
+```ts
+import { loadKeys, verifyCdr, verifyCroissant, verifyManifest } from "@certifieddata/verify";
+
+const keys = await loadKeys();                       // CertifiedData's published keys
+const result = await verifyCdr(record, keys, { dir: "./data" });
+console.log(result.verdict, result.assurance_level);
+```
+
+`verifyManifest`, `verifyManifestFile`, `verifyBundleDirectory` and `verifyBundleZip`
+(previously in a second copy of this package inside `certifieddata-public`) now live
+here, and use the same RFC 8785 canonicalization production signs with.
+
 ## Install
 
 ```bash
@@ -216,7 +267,7 @@ We use Ed25519 because it is fast, deterministic, has small keys (32 bytes) and 
 
 ## Reporting vulnerabilities
 
-See [SECURITY.md](SECURITY.md). Please do not open a public issue for cryptographic findings — email `security@certifieddata.io` and we will respond within 48 hours.
+See [SECURITY.md](SECURITY.md). Please do not open a public issue for cryptographic findings — use GitHub's private "Report a vulnerability" button or the [contact form](https://certifieddata.io/contact), and we will respond within 48 hours.
 
 ## Related projects
 

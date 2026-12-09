@@ -6,10 +6,12 @@ import { isCertV2, verifyCertificateV2 } from "./cert-v2.js";
 import { fetchReceipt, loadReceiptKey, verifyReceiptEnvelope, type ReceiptVerifyResult } from "./receipt.js";
 import { resolveArtifactKind, type ArtifactKind } from "./resolve.js";
 import type { Certificate, VerifyResult } from "./types.js";
+import { formatRecord, readLocalRecord, recordExitCode, runRecord } from "./record-cli.js";
 
 interface CliArgs {
   positional: string[];
   dataset?: string;
+  dir?: string;
   keys?: string;
   type?: ArtifactKind;
   key?: string;
@@ -29,12 +31,14 @@ Ed25519 signature is verified locally against the published public key.
 
 Inputs:
   <id>              certification UUID (resolved against the public API)
-  <path.json>       local certificate file
+  <path.json>       local certificate file, Certified Dataset Record (CDR v1),
+                    or Croissant file carrying a CDR (cdr:record)
   <https://...>     direct URL to a certificate JSON
   -                 read certificate JSON from stdin
 
 Options:
   --dataset <path>  recompute SHA-256 of dataset file and compare to cert.dataset_hash
+  --dir <path>      CDR / Croissant: folder holding the files the record lists
   --type <t>        force artifact kind: certificate | receipt (bare UUIDs
                     are probed against both public endpoints; if both exist
                     the CLI refuses to guess and requires --type)
@@ -78,6 +82,21 @@ export async function main(argv: string[]): Promise<number> {
   }
 
   const target = args.positional[0];
+
+  // ── Certified Dataset Record / Croissant (local files) ─────────────────
+  const record = await readLocalRecord(target);
+  if (record) {
+    try {
+      const r = await runRecord(record, { keys: args.keys, dir: args.dir, offline: args.offline, noCache: args.noCache });
+      if (args.json) process.stdout.write(JSON.stringify(r) + "\n");
+      else process.stdout.write(formatRecord(r, (tag, ok) => (ok === true ? c.green(tag) : ok === null ? c.yellow(tag) : c.red(tag))));
+      return recordExitCode(r);
+    } catch (err) {
+      const reason = (err as Error).message;
+      process.stderr.write(`${c.red("✗ ERROR")}  ${reason}\n`);
+      return /fetch|HTTP \d|ENOTFOUND|ECONN/i.test(reason) ? EXIT.NETWORK : EXIT.UNKNOWN_KEY;
+    }
+  }
 
   // ── Artifact-kind resolution (verify#2) ────────────────────────────────
   let kind: ArtifactKind;
@@ -184,6 +203,7 @@ function parseArgs(argv: string[]): CliArgs {
       case "--offline": out.offline = true; break;
       case "--no-cache": out.noCache = true; break;
       case "--dataset": out.dataset = requireValue(argv, ++i, a); break;
+      case "--dir": out.dir = requireValue(argv, ++i, a); break;
       case "--keys": out.keys = requireValue(argv, ++i, a); break;
       case "--key": out.key = requireValue(argv, ++i, a); break;
       case "--type": {

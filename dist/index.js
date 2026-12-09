@@ -4,4 +4,8 @@ export { canonicalize, canonicalizeToBytes } from "./canonicalize.js";
 export { sha256Hex, sha256File, formatDigest, parseDigest } from "./hash.js";
 export { loadKeys, findKey, DEFAULT_KEYS_URL } from "./keys.js";
 export { fetchCert, DEFAULT_CERT_API, CERT_ENVELOPE_SUFFIX } from "./fetch-cert.js";
+export { verifyManifest, canonicalPayloadBytes, verifyEd25519, decodeSignature } from "./manifest.js";
+export { verifyManifestFile, verifyBundleDirectory, verifyBundleZip } from "./bundle.js";
+export { verifyCdr, validateCdrPayload, computeManifestSha256, isCdr, toCdrEnvelope, CDR_PAYLOAD_VERSION, CDR_ENVELOPE_VERSION, ASSURANCE_LEVELS, } from "./cdr.js";
+export { verifyCroissant, extractCdrFromCroissant, isCroissantWithCdr, CDR_NS } from "./croissant.js";
 //# sourceMappingURL=index.js.map
