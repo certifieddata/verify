@@ -77,7 +77,7 @@
     "cdr:assuranceLevel": "generated",
     "cdr:issuerName": "CDR test vectors (not a real issuer)",
     "cdr:keysUrl": "https://certifieddata.io/spec/cdr/v1/vectors/keys.json",
-    "cdr:manifestSha256": "1baa3ef5b3ce3c5d811d7b25c2cced2b11c17888c44696a4c62ce03572ce1ea0",
+    "cdr:manifestSha256": "e2e4f46d971b2de73e3ba66e69fad52bee5732da5234ddab95d18c66c99a4ef6",
     "cdr:verifyUrl": "https://certifieddata.io/spec/cdr/v1#test-vectors",
     "cdr:envelope": {
       "schema_version": "certifieddata.cdr.envelope.v1",
@@ -99,10 +99,10 @@
         },
         "files": [
           {
-            "path": "datasheet.md",
+            "path": "datasheet.txt",
             "sha256": "bf25ba58f4192f2b807ab0b6389b33548a5eba73c8decc8e4bf81e2ae0b599f3",
             "size_bytes": 321,
-            "media_type": "text/markdown"
+            "media_type": "text/plain"
           },
           {
             "path": "transactions.csv",
@@ -112,7 +112,7 @@
             "media_type": "text/csv"
           }
         ],
-        "manifest_sha256": "1baa3ef5b3ce3c5d811d7b25c2cced2b11c17888c44696a4c62ce03572ce1ea0",
+        "manifest_sha256": "e2e4f46d971b2de73e3ba66e69fad52bee5732da5234ddab95d18c66c99a4ef6",
         "columns": [
           {
             "name": "transaction_id",
@@ -175,7 +175,7 @@
         {
           "alg": "Ed25519",
           "key_id": "cdr-test-vector-2026-12",
-          "value": "C-4k_jYOgf_0hzYNTXFK3YF4lS_MPw7WM5dx5NsjVRJZx3zD8EW38iRlu8in27ckL5mzRhcFcBYb0ZtAiX1iDQ"
+          "value": "kUDqRSC6KD62so10FLvMi-11jcqMXqo8a5O8gp_UfVBOv6t1Y3NlKhDildrR2VNqxgcK5l2J48GfKbUMwzLRCQ"
         }
       ]
     }
@@ -183,13 +183,13 @@
   "distribution": [
     {
       "@type": "cr:FileObject",
-      "@id": "datasheet.md",
-      "name": "datasheet.md",
-      "contentUrl": "datasheet.md",
+      "@id": "datasheet.txt",
+      "name": "datasheet.txt",
+      "contentUrl": "datasheet.txt",
       "contentSize": "321 B",
-      "encodingFormat": "text/markdown",
+      "encodingFormat": "text/plain",
       "sha256": "bf25ba58f4192f2b807ab0b6389b33548a5eba73c8decc8e4bf81e2ae0b599f3",
-      "cdr:recordPath": "datasheet.md"
+      "cdr:recordPath": "datasheet.txt"
     },
     {
       "@type": "cr:FileObject",
