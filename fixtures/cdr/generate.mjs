@@ -40,10 +40,10 @@ const datasheet = Buffer.from(
   "utf8",
 );
 out("data/transactions.csv", csv);
-out("data/datasheet.md", datasheet);
+out("data/datasheet.txt", datasheet);
 
 const files = [
-  { path: "datasheet.md", sha256: sha256HexBytes(datasheet), size_bytes: datasheet.length, media_type: "text/markdown" },
+  { path: "datasheet.txt", sha256: sha256HexBytes(datasheet), size_bytes: datasheet.length, media_type: "text/plain" },
   { path: "transactions.csv", sha256: sha256HexBytes(csv), size_bytes: csv.length, rows: 20, media_type: "text/csv" },
 ].sort((a, b) => (a.path < b.path ? -1 : 1));
 
@@ -111,7 +111,7 @@ edited.payload.dataset.synthetic = false;
 out("tampered-record.cdr.json", json(edited));
 
 // Same record, one data file changed by one row.
-out("tampered-data/datasheet.md", datasheet);
+out("tampered-data/datasheet.txt", datasheet);
 out("tampered-data/transactions.csv", Buffer.concat([csv, Buffer.from("t0021,1.00,fuel,true,0\n")]));
 
 // A record whose files list was reordered: must be MALFORMED.

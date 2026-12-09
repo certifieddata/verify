@@ -81,7 +81,7 @@ test("validator rejects email addresses and missing does_not_attest", () => {
 test("Croissant file carrying the record is VALID and binds both files", async () => {
   const r = await verifyCroissant(read("data/croissant.json"), await keys(), { dir: join(v, "data") });
   assert.equal(r.verdict, "VALID", r.reason);
-  assert.deepEqual(r.croissant.bound_files.sort(), ["datasheet.md", "transactions.csv"]);
+  assert.deepEqual(r.croissant.bound_files.sort(), ["datasheet.txt", "transactions.csv"]);
 });
 
 test("Croissant FileObject hash that disagrees with the record is INVALID", async () => {
