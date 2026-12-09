@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-09
+
+### Added
+
+- **Certified Dataset Record (CDR) v1.** `verifyCdr()` and `cd-verify <record.cdr.json> --dir <data>`
+  check the schema rules, the sorted file list, `manifest_sha256`, every signature against the keys you
+  trust, and each file's hash and size. Spec: https://certifieddata.io/spec/cdr/v1
+- **Croissant support.** `verifyCroissant()` reads a Croissant 1.1 file carrying `cdr:record`, verifies
+  the embedded signed record, and fails if any `FileObject` hash or size disagrees with it.
+- **`cdr-verify` bin** for many files at once, plus `.pre-commit-hooks.yaml` (`cdr-verify`,
+  `cdr-verify-record-only`).
+- **Manifest and bundle verification** (`verifyManifest`, `verifyManifestFile`, `verifyBundleDirectory`,
+  `verifyBundleZip`), moved here from the duplicate package in `certifieddata-public`. They now use
+  RFC 8785, the canonicalization production signs with; a live production manifest is a test fixture.
+- Test vectors with a published test key in `fixtures/cdr/` (`npm run vectors`).
+
 ## [0.1.1] - 2026-09-15
 
 ### Added

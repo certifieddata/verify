@@ -1,0 +1,25 @@
+# pre-commit hooks for Certified Dataset Records (https://certifieddata.io/spec/cdr/v1)
+#
+#   repos:
+#     - repo: https://github.com/certifieddata/verify
+#       rev: v0.2.0
+#       hooks:
+#         - id: cdr-verify
+#
+# Checks every committed *.cdr.json, and every croissant.json that carries a
+# cdr:record, against the files beside it. Fails the commit if a file no
+# longer matches its signed record.
+- id: cdr-verify
+  name: Verify Certified Dataset Records
+  description: Checks CDR v1 records and Croissant files carrying one against the data files next to them.
+  entry: cdr-verify
+  language: node
+  files: '(\.cdr\.json|croissant\.json)$'
+  pass_filenames: true
+- id: cdr-verify-record-only
+  name: Verify Certified Dataset Records (signature only)
+  description: Checks the signature and manifest of each record, for repos that do not commit the data files.
+  entry: cdr-verify --record-only
+  language: node
+  files: '(\.cdr\.json|croissant\.json)$'
+  pass_filenames: true

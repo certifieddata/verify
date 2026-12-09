@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please report security issues privately to **security@certifieddata.io**.
+Please report security issues privately through GitHub (Security tab → "Report a vulnerability") or the contact form at https://certifieddata.io/contact (choose "Security").
 
 - Please do not open a public GitHub issue for cryptographic findings until a fix is released.
 - We aim to acknowledge reports within **48 hours**, ship a fix or workaround within **7 days** for high-severity findings, and request a CVE for any cryptographic finding.

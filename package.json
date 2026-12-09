@@ -1,12 +1,13 @@
 {
   "name": "@certifieddata/verify",
-  "version": "0.1.1",
-  "description": "Verify CertifiedData.io certificates from the command line. Audit-friendly, zero crypto dependencies.",
+  "version": "0.2.0",
+  "description": "Verify CertifiedData.io certificates, Certified Dataset Records (CDR v1) and Croissant files that carry them. Offline, audit-friendly, zero crypto dependencies.",
   "type": "module",
   "bin": {
     "verify": "dist/cli.js",
     "certifieddata-verify": "dist/cli.js",
-    "cd-verify": "dist/cli.js"
+    "cd-verify": "dist/cli.js",
+    "cdr-verify": "dist/cdr-verify.js"
   },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -31,7 +32,7 @@
     "type": "git",
     "url": "git+https://github.com/certifieddata/verify.git"
   },
-  "homepage": "https://github.com/certifieddata/verify#readme",
+  "homepage": "https://certifieddata.io/spec/cdr/v1",
   "bugs": {
     "url": "https://github.com/certifieddata/verify/issues"
   },
@@ -44,17 +45,24 @@
     "cli",
     "audit",
     "rfc8785",
-    "jcs"
+    "jcs",
+    "croissant",
+    "mlcommons",
+    "cdr",
+    "dataset-provenance",
+    "datasheets",
+    "eu-ai-act"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json && node -e \"require('fs').chmodSync('dist/cli.js', 0o755)\"",
+    "build": "tsc -p tsconfig.json && node -e \"for (const f of ['dist/cli.js','dist/cdr-verify.js']) require('fs').chmodSync(f, 0o755)\"",
     "verify:dist": "npm run build && git diff --exit-code -- dist/",
     "prepare": "npm run build",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src/",
-    "test": "tsc -p tsconfig.json && node --test dist/canonicalize.test.js dist/verify.test.js dist/cert-v2.test.js dist/cli.test.js dist/receipt.test.js dist/receipt-vectors.test.js dist/exit-codes.test.js dist/bin-invocation.test.js",
+    "test": "tsc -p tsconfig.json && node --test dist/canonicalize.test.js dist/verify.test.js dist/cert-v2.test.js dist/cli.test.js dist/receipt.test.js dist/receipt-vectors.test.js dist/exit-codes.test.js dist/bin-invocation.test.js dist/cdr.test.js dist/manifest.test.js",
     "fixtures": "node fixtures/generate.mjs",
-    "prepublishOnly": "npm run build && npm test"
+    "prepublishOnly": "npm run build && npm test",
+    "vectors": "npm run build && node fixtures/cdr/generate.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
