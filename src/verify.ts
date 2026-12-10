@@ -37,7 +37,9 @@ export async function verifyCertificate(
     const reason = !key
       ? `key_id ${cert.key_id} not in trusted keys`
       : key.revoked_at
-        ? `key_id ${cert.key_id} was revoked at ${key.revoked_at}`
+        ? key.revoked_via === "retired"
+          ? `key_id ${cert.key_id} is retired (listed in retired[]); this verifier fails certificates signed by retired keys, like revoked ones`
+          : `key_id ${cert.key_id} was revoked at ${key.revoked_at}`
         : `key ${cert.key_id} is not ed25519`;
     return finish(result, "UNKNOWN_KEY", reason);
   }

@@ -8,6 +8,10 @@ Please report security issues privately through GitHub (Security tab → "Report
 - We aim to acknowledge reports within **48 hours**, ship a fix or workaround within **7 days** for high-severity findings, and request a CVE for any cryptographic finding.
 - We will credit you in the release notes unless you ask us not to.
 
+## Test vectors
+
+The CDR v1 test vectors (a valid record, tampered copies and the keys file for a published test key) are at https://certifieddata.io/spec/cdr/v1/vectors/README.txt and in this repo under [`fixtures/cdr/`](https://github.com/certifieddata/verify/tree/main/fixtures/cdr). An independent implementation should give the same verdict on each.
+
 ## Scope
 
 In scope:
@@ -42,7 +46,7 @@ It does not mean:
 The verifier never trusts a key because a record names it. You decide which keys document to trust:
 
 - Without `--keys` the verifier uses CertifiedData's published keys (`https://certifieddata.io/.well-known/signing-keys.json`, cached in `~/.certifieddata/keys.json` for 24 hours). Records from any other issuer need that issuer's keys document passed with `--keys`, taken from a source you trust. The record's own `issuer.keys_url` tells you where to look. It is a pointer, not a trust decision.
-- A keys document lists `keys`, plus `retired` and `revoked` key ids. **Today the reference verifier treats a key listed under either `retired` or `revoked` as no longer trusted, and any record signed with it fails.** A record cannot prove when it was signed (see above), so the verifier does not try to guess which older records are safe.
+- A keys document lists `keys`, plus `retired` and `revoked` key ids. **Today the reference verifier treats a key listed under either `retired` or `revoked` as no longer trusted (a dataset record signed by one is `INVALID`, exit 1; the message says which list it was in), and any record signed with it fails.** A record cannot prove when it was signed (see above), so the verifier does not try to guess which older records are safe.
 - Rotating a key therefore means: publish the new key in `keys` and sign new records with it, and leave the old key in `keys` for as long as the records it signed should keep verifying. Move a key to `retired` or `revoked` only when you want its records to stop verifying.
 - If a private key leaks, add its id to `revoked`. Every record signed with it fails, honest older ones included, so re-issue those under a new key. Verifiers using a cached keys file see the change after the cache expires (24 hours, or `--no-cache` for a fresh copy).
 - Letting a retired key keep verifying records issued before its retirement date is an open question for a later version. It would rest on the issuer's own `issued_at`.

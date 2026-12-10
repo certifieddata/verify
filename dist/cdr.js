@@ -197,7 +197,7 @@ export async function verifyCdr(doc, keys, opts = {}) {
             continue;
         }
         if (key.revoked_at) {
-            out.checks.push({ name, result: "fail", detail: `key revoked (${key.revoked_at})` });
+            out.checks.push({ name, result: "fail", detail: revokedDetail(key) });
             bad = true;
             continue;
         }
@@ -269,5 +269,13 @@ export async function verifyCdr(doc, keys, opts = {}) {
         return { ...out, verdict: "DATASET_MISMATCH", reason: onlyExtra ? "the folder has files the record does not list (--strict)" : "one or more files do not match the record" };
     }
     return { ...out, verdict: "VALID", reason: opts.dir ? "signature, manifest and every listed file match" : "signature and manifest match (files not checked)" };
+}
+/** Wording for a key that is no longer trusted. Retired keys fail like revoked ones in this verifier. */
+export function revokedDetail(key) {
+    if (key.revoked_via === "retired") {
+        const when = key.revoked_at && !/^listed in/.test(key.revoked_at) ? `, ${key.revoked_at}` : "";
+        return `key retired (listed in retired[]${when}); this verifier fails records signed by retired keys, like revoked ones`;
+    }
+    return `key revoked (${key.revoked_at})`;
 }
 //# sourceMappingURL=cdr.js.map

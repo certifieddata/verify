@@ -55,7 +55,9 @@ before(() => {
 
     // Pack and install exactly what a consumer receives, rather than linking the
     // working tree — npm link produces different bin plumbing.
-    const tarball = execFileSync("npm", ["pack", "--silent", "--pack-destination", sandbox], {
+    // --ignore-scripts: dist/ is already built by `npm test`. Letting pack run `prepare` would rebuild dist/
+    // while other test files are running dist/cli.js in parallel, which made those tests flaky in CI.
+    const tarball = execFileSync("npm", ["pack", "--silent", "--ignore-scripts", "--pack-destination", sandbox], {
       cwd: repoRoot,
       encoding: "utf8",
       shell: isWindows,

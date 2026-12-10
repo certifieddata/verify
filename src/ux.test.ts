@@ -100,3 +100,39 @@ test("6: no keys file gives a hint to pass --keys, not a raw ENOENT", () => {
   assert.match(m.stderr, /keys file not found/);
   assert.doesNotMatch(m.stderr, /ENOENT/);
 });
+
+// 0.3.2
+function keysWith(d: string, field: "retired" | "revoked") {
+  const k = JSON.parse(readFileSync(join(d, "keys.json"), "utf8"));
+  k[field] = [k.keys[0].key_id];
+  const p = join(d, `keys-${field}.json`);
+  writeFileSync(p, JSON.stringify(k));
+  return p;
+}
+
+test("c: a retired key says retired, not revoked, and fails", async () => {
+  const d = copyVectors();
+  const p = keysWith(d, "retired");
+  const r = await verifyCdr(JSON.parse(readFileSync(join(d, "valid.cdr.json"), "utf8")), await loadKeys({ keysFile: p }), { dir: join(d, "data") });
+  assert.equal(r.verdict, "INVALID");
+  const detail = r.checks.map((c) => c.detail ?? "").join("\n");
+  assert.match(detail, /key retired \(listed in retired\[\]\); this verifier fails records signed by retired keys, like revoked ones/);
+  assert.doesNotMatch(detail, /key revoked/);
+});
+
+test("d: a revoked or retired key exits 1 (INVALID), and the help says so", () => {
+  const d = copyVectors();
+  for (const f of ["revoked", "retired"] as const) {
+    const cli = node(verify, [join(d, "valid.cdr.json"), "--dir", join(d, "data"), "--keys", keysWith(d, f), "--offline"]);
+    assert.equal(cli.status, 1, f);
+    assert.match(cli.stdout, /INVALID/);
+  }
+  assert.match(node(verify, ["--help"]).stdout, /revoked or retired is INVALID \(1\)/);
+  assert.match(readFileSync(join(here, "..", "README.md"), "utf8"), /also a signature from a key listed under `revoked` or `retired`/);
+});
+
+test("e: SECURITY.md ships in the package and points to the test vectors", () => {
+  const pkg = JSON.parse(readFileSync(join(here, "..", "package.json"), "utf8"));
+  assert.ok(pkg.files.includes("SECURITY.md"));
+  assert.match(readFileSync(join(here, "..", "SECURITY.md"), "utf8"), /spec\/cdr\/v1\/vectors\/README\.txt/);
+});
