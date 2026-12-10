@@ -1,6 +1,6 @@
 {
   "name": "@certifieddata/verify",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Verify CertifiedData.io certificates, Certified Dataset Records (CDR v1) and Croissant files that carry them. Offline, audit-friendly, zero crypto dependencies.",
   "type": "module",
   "bin": {
@@ -14,8 +14,9 @@
   "types": "dist/index.d.ts",
   "exports": {
     ".": {
+      "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
+      "default": "./dist/index.js"
     }
   },
   "files": [
@@ -60,7 +61,7 @@
     "prepare": "npm run build",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src/",
-    "test": "tsc -p tsconfig.json && node --test dist/canonicalize.test.js dist/verify.test.js dist/cert-v2.test.js dist/cli.test.js dist/receipt.test.js dist/receipt-vectors.test.js dist/exit-codes.test.js dist/bin-invocation.test.js dist/cdr.test.js dist/cdr-issue.test.js dist/ux.test.js dist/manifest.test.js",
+    "test": "tsc -p tsconfig.json && node --test dist/canonicalize.test.js dist/verify.test.js dist/cert-v2.test.js dist/cli.test.js dist/receipt.test.js dist/receipt-vectors.test.js dist/exit-codes.test.js dist/bin-invocation.test.js dist/cdr.test.js dist/cdr-issue.test.js dist/ux.test.js dist/manifest.test.js dist/require-esm.test.js",
     "fixtures": "node fixtures/generate.mjs",
     "prepublishOnly": "npm run build && npm test",
     "vectors": "npm run build && node fixtures/cdr/generate.mjs"
