@@ -42,8 +42,10 @@ It does not mean:
 The verifier never trusts a key because a record names it. You decide which keys document to trust:
 
 - Without `--keys` the verifier uses CertifiedData's published keys (`https://certifieddata.io/.well-known/signing-keys.json`, cached in `~/.certifieddata/keys.json` for 24 hours). Records from any other issuer need that issuer's keys document passed with `--keys`, taken from a source you trust. The record's own `issuer.keys_url` tells you where to look. It is a pointer, not a trust decision.
-- A keys document lists `keys`, plus `retired` and `revoked` key ids. A signature from a revoked key never verifies. Retired keys still verify records signed while the key was current. Rotation means publishing the new key next to the old one, moving the old key to `retired`, and signing new records with the new key.
-- If a private key leaks, the issuer adds its id to `revoked`. Records signed with it then fail, including honest older ones, so the issuer should re-issue those under a new key. Verifiers using a cached keys file see the change after the cache expires (`--no-cache` forces a fresh copy).
+- A keys document lists `keys`, plus `retired` and `revoked` key ids. **Today the reference verifier treats a key listed under either `retired` or `revoked` as no longer trusted, and any record signed with it fails.** A record cannot prove when it was signed (see above), so the verifier does not try to guess which older records are safe.
+- Rotating a key therefore means: publish the new key in `keys` and sign new records with it, and leave the old key in `keys` for as long as the records it signed should keep verifying. Move a key to `retired` or `revoked` only when you want its records to stop verifying.
+- If a private key leaks, add its id to `revoked`. Every record signed with it fails, honest older ones included, so re-issue those under a new key. Verifiers using a cached keys file see the change after the cache expires (24 hours, or `--no-cache` for a fresh copy).
+- Letting a retired key keep verifying records issued before its retirement date is an open question for a later version. It would rest on the issuer's own `issued_at`.
 - You can make this stricter by pinning: save a keys document you reviewed and always pass it with `--keys`.
 
 You can run your own issuer. `cdr-issue keygen` makes a key pair and `cdr-issue sign` makes a record. Nobody needs CertifiedData's permission or servers for that.
