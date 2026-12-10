@@ -7,7 +7,8 @@
     "verify": "dist/cli.js",
     "certifieddata-verify": "dist/cli.js",
     "cd-verify": "dist/cli.js",
-    "cdr-verify": "dist/cdr-verify.js"
+    "cdr-verify": "dist/cdr-verify.js",
+    "cdr-issue": "dist/cdr-issue-cli.js"
   },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -54,12 +55,12 @@
     "eu-ai-act"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json && node -e \"for (const f of ['dist/cli.js','dist/cdr-verify.js']) require('fs').chmodSync(f, 0o755)\"",
+    "build": "tsc -p tsconfig.json && node -e \"for (const f of ['dist/cli.js','dist/cdr-verify.js','dist/cdr-issue-cli.js']) require('fs').chmodSync(f, 0o755)\"",
     "verify:dist": "npm run build && git diff --exit-code -- dist/",
     "prepare": "npm run build",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src/",
-    "test": "tsc -p tsconfig.json && node --test dist/canonicalize.test.js dist/verify.test.js dist/cert-v2.test.js dist/cli.test.js dist/receipt.test.js dist/receipt-vectors.test.js dist/exit-codes.test.js dist/bin-invocation.test.js dist/cdr.test.js dist/manifest.test.js",
+    "test": "tsc -p tsconfig.json && node --test dist/canonicalize.test.js dist/verify.test.js dist/cert-v2.test.js dist/cli.test.js dist/receipt.test.js dist/receipt-vectors.test.js dist/exit-codes.test.js dist/bin-invocation.test.js dist/cdr.test.js dist/cdr-issue.test.js dist/manifest.test.js",
     "fixtures": "node fixtures/generate.mjs",
     "prepublishOnly": "npm run build && npm test",
     "vectors": "npm run build && node fixtures/cdr/generate.mjs"

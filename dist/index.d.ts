@@ -14,4 +14,5 @@ export type { CdrPayload, CdrEnvelope, CdrFile, CdrSignature, CdrVerifyResult, C
 export { verifyCroissant, extractCdrFromCroissant, isCroissantWithCdr, CDR_NS } from "./croissant.js";
 export type { CroissantVerifyResult } from "./croissant.js";
 export type { Certificate, KeyDoc, KeyEntry, VerifyResult, Verdict, CheckResult, } from "./types.js";
+export { issueCdr, newKeyPair, DEFAULT_ATTESTS, DEFAULT_DOES_NOT_ATTEST, type IssueInput } from "./cdr-issue.js";
 //# sourceMappingURL=index.d.ts.map

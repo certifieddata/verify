@@ -12,7 +12,9 @@ Please report security issues privately through GitHub (Security tab → "Report
 
 In scope:
 
-- Bypass of signature verification in `verifyCertificate` (false `VALID` verdict on a cert that should not verify).
+- Bypass of signature verification in `verifyCertificate`, `verifyCdr` or `verifyCroissant` (a false `VALID` verdict on a certificate, record or Croissant file that should not verify).
+- A changed data file, or a changed signed field, that still reports `VALID`.
+- A mismatch between the bytes we canonicalize (RFC 8785) and the bytes another implementation canonicalizes.
 - Incorrect handling of revoked keys, malformed payloads, or non-canonical JSON that produces an exploitable mismatch between signed and verified bytes.
 - Any path where the CLI returns exit code 0 for a certificate that does not actually verify.
 - Cache poisoning of `~/.certifieddata/keys.json` that could elevate an untrusted key to "trusted".
@@ -23,8 +25,38 @@ Out of scope:
 - DoS on a single host (e.g. very large fixtures making `sha256File` slow).
 - Anything depending on a compromised local environment that already has write access to your home directory.
 
+## What a passing check means, and what it does not
+
+A `VALID` verdict means three things and no more: the record was not edited after it was signed, the signature came from a key you chose to trust, and (when you pass `--dir`) the files in that folder have the hashes the record lists.
+
+It does not mean:
+
+- **The data is good.** Accuracy, fairness, representativeness and legality are outside what a record can say. Every record carries a `does_not_attest` list for this reason.
+- **The issuer is honest or competent.** A record from someone you do not trust is a signed statement from someone you do not trust.
+- **The signing time is independent evidence.** `issued_at` is written by the issuer. There is no third-party timestamp in CDR v1, so a record cannot prove it existed before a given date. A key that is later revoked is the main defence, see below.
+- **Everything in a Croissant file is covered.** Only the signed record, the `cdr:` summary fields and the hash and size of each bound `FileObject` are checked. Descriptions, licences, record sets and `contentUrl` values are not signed.
+- **The folder holds only the listed files.** Files in the folder that the record does not list are not reported. The check is "every listed file matches", not "nothing else is there".
+
+## Trusting keys
+
+The verifier never trusts a key because a record names it. You decide which keys document to trust:
+
+- Without `--keys` the verifier uses CertifiedData's published keys (`https://certifieddata.io/.well-known/signing-keys.json`, cached in `~/.certifieddata/keys.json` for 24 hours). Records from any other issuer need that issuer's keys document passed with `--keys`, taken from a source you trust. The record's own `issuer.keys_url` tells you where to look. It is a pointer, not a trust decision.
+- A keys document lists `keys`, plus `retired` and `revoked` key ids. A signature from a revoked key never verifies. Retired keys still verify records signed while the key was current. Rotation means publishing the new key next to the old one, moving the old key to `retired`, and signing new records with the new key.
+- If a private key leaks, the issuer adds its id to `revoked`. Records signed with it then fail, including honest older ones, so the issuer should re-issue those under a new key. Verifiers using a cached keys file see the change after the cache expires (`--no-cache` forces a fresh copy).
+- You can make this stricter by pinning: save a keys document you reviewed and always pass it with `--keys`.
+
+You can run your own issuer. `cdr-issue keygen` makes a key pair and `cdr-issue sign` makes a record. Nobody needs CertifiedData's permission or servers for that.
+
+## Known limits of this project
+
+- One signature scheme (Ed25519). No post-quantum scheme yet.
+- No transparency log or third-party timestamp for CDR v1 records.
+- Duplicate object keys in a record are resolved the way `JSON.parse` does it (the last one wins). Other parsers may differ, so a record is only meaningful once it has passed the schema checks here.
+- Reading very large files is not tuned. Memory and time grow with file size.
+
 ## Supported versions
 
 Until 1.0.0, we support the latest minor release on the `0.x` line. After 1.0.0, we will support the two most recent minor versions.
 
-This package follows [semantic versioning](https://semver.org/). Any breaking change to the verification path or to the `cert.v1` shape is a major version bump.
+This package follows [semantic versioning](https://semver.org/). Any breaking change to the verification path, the `cert.v1` shape or the CDR v1 shape is a major version bump.
