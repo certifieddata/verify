@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - A key listed under `retired[]` now says so: "key retired (listed in retired[]); this verifier fails records signed by retired keys, like revoked ones", instead of "key revoked".
 - The exit-code docs now match the code: a dataset record signed by a revoked or retired key is `INVALID` (exit 1), not `UNKNOWN_KEY`. Hosted certificates and receipts still report `UNKNOWN_KEY` (exit 2) for those keys. Help, README and SECURITY.md say this.
 - The npm package now includes `SECURITY.md` (with a pointer to the test vectors) and `CHANGELOG.md`.
+- Test suite: the packed-install test no longer rebuilds `dist/` while other tests run it (the cause of the occasional CI flake).
 
 ## [0.3.2] - 2026-12-09
 
