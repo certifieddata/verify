@@ -40,6 +40,9 @@ Exit codes:
   4   NETWORK           a needed download failed
   64  USAGE             bad arguments
 
+A dataset record signed by a key listed under revoked or retired is INVALID (1).
+For hosted certificates and receipts, a revoked or retired key is UNKNOWN_KEY (2).
+
 Make your own record: cdr-issue --help
 
 Hosted CertifiedData certificates and Agent Commerce receipts:

@@ -19,6 +19,8 @@ export interface KeyEntry {
     algorithm: "ed25519";
     created_at: string;
     revoked_at?: string | null;
+    /** "retired" when the key id came from retired[], "revoked" when from revoked[] or a per-key revoked_at. */
+    revoked_via?: "revoked" | "retired";
     label?: string;
 }
 export interface KeyDoc {

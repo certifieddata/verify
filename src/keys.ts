@@ -114,7 +114,8 @@ function parseKeyDoc(body: string): KeyDoc {
       // about that than it needs to be.
       public_key: material.replace(/\r\n/g, "\n"),
       algorithm: String(raw.algorithm ?? "").toLowerCase() as "ed25519",
-      revoked_at: (raw.revoked_at as string | null | undefined) ?? revokedAtFor.get(keyId) ?? null,
+      revoked_at: (raw.revoked_at as string | null | undefined) ?? revokedAtFor.get(keyId)?.at ?? null,
+      revoked_via: raw.revoked_at ? "revoked" : revokedAtFor.get(keyId)?.via,
     };
   });
 
@@ -127,8 +128,8 @@ function parseKeyDoc(body: string): KeyDoc {
  * ignored, because silently skipping a revocation record we cannot read would
  * mean treating a possibly-revoked key as good.
  */
-function buildRevocationIndex(doc: Record<string, unknown>): Map<string, string> {
-  const out = new Map<string, string>();
+function buildRevocationIndex(doc: Record<string, unknown>): Map<string, { at: string; via: "revoked" | "retired" }> {
+  const out = new Map<string, { at: string; via: "revoked" | "retired" }>();
   for (const field of ["revoked", "retired"] as const) {
     const list = doc[field];
     if (list === undefined || list === null) continue;
@@ -137,7 +138,7 @@ function buildRevocationIndex(doc: Record<string, unknown>): Map<string, string>
     }
     for (const entry of list) {
       if (typeof entry === "string") {
-        out.set(entry, `listed in ${field}[]`);
+        if (!(out.get(entry)?.via === "revoked")) out.set(entry, { at: `listed in ${field}[]`, via: field });
         continue;
       }
       if (entry && typeof entry === "object") {
@@ -145,7 +146,7 @@ function buildRevocationIndex(doc: Record<string, unknown>): Map<string, string>
         const id = e.key_id ?? e.id;
         if (typeof id === "string" && id.length > 0) {
           const when = e.revoked_at ?? e.retired_at ?? e.at;
-          out.set(id, typeof when === "string" ? when : `listed in ${field}[]`);
+          if (!(out.get(id)?.via === "revoked")) out.set(id, { at: typeof when === "string" ? when : `listed in ${field}[]`, via: field });
           continue;
         }
       }

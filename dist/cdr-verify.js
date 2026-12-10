@@ -26,7 +26,9 @@ Exit code is the worst result:
   1   DATASET_MISMATCH  the record is fine but a file differs or is missing
   2   UNKNOWN_KEY       no signature from a key in the keys file you trust
   3   MALFORMED         not a readable record
-  64  usage error`;
+  64  usage error
+
+A record signed by a key listed under revoked or retired is INVALID (1), not UNKNOWN_KEY.`;
 const COLOR = process.stdout.isTTY && !process.env.NO_COLOR;
 const paint = (tag, ok) => !COLOR ? tag : ok === true ? `\x1b[32m${tag}\x1b[0m` : ok === null ? `\x1b[33m${tag}\x1b[0m` : `\x1b[31m${tag}\x1b[0m`;
 export async function main(argv) {

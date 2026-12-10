@@ -91,4 +91,9 @@ export interface VerifyCdrOptions {
  * schema, file rules, manifest hash, signatures, file hashes.
  */
 export declare function verifyCdr(doc: unknown, keys: KeyDoc, opts?: VerifyCdrOptions): Promise<CdrVerifyResult>;
+/** Wording for a key that is no longer trusted. Retired keys fail like revoked ones in this verifier. */
+export declare function revokedDetail(key: {
+    revoked_at?: string | null;
+    revoked_via?: "revoked" | "retired";
+}): string;
 //# sourceMappingURL=cdr.d.ts.map

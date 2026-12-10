@@ -222,8 +222,8 @@ If you can read TypeScript, you can audit our verifier in five minutes.
 | Code | Verdict | Meaning |
 |------|---------|---------|
 | 0 | `VALID` | Signature verified and key is trusted (and dataset matches if `--dataset` was passed) |
-| 1 | `INVALID` / `DATASET_MISMATCH` | Signature does not verify, or recomputed dataset hash differs |
-| 2 | `UNKNOWN_KEY` | `key_id` is not in the trusted keys document, or has been revoked |
+| 1 | `INVALID` / `DATASET_MISMATCH` | Signature does not verify, or a file or dataset hash differs. For dataset records (`*.cdr.json`, Croissant), also a signature from a key listed under `revoked` or `retired` |
+| 2 | `UNKNOWN_KEY` | `key_id` is not in the trusted keys document. For hosted certificates and receipts, also a key listed under `revoked` or `retired` |
 | 3 | `MALFORMED` | Certificate JSON is missing required fields, has bad base64, etc. |
 | 4 | `NETWORK` | Could not reach the API or `.well-known` endpoint and no fresh cache is available |
 | 64 | `USAGE` | Bad command-line flags |
