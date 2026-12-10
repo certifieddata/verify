@@ -8,4 +8,5 @@ export { verifyManifest, canonicalPayloadBytes, verifyEd25519, decodeSignature }
 export { verifyManifestFile, verifyBundleDirectory, verifyBundleZip } from "./bundle.js";
 export { verifyCdr, validateCdrPayload, computeManifestSha256, isCdr, toCdrEnvelope, CDR_PAYLOAD_VERSION, CDR_ENVELOPE_VERSION, ASSURANCE_LEVELS, } from "./cdr.js";
 export { verifyCroissant, extractCdrFromCroissant, isCroissantWithCdr, CDR_NS } from "./croissant.js";
+export { issueCdr, newKeyPair, DEFAULT_ATTESTS, DEFAULT_DOES_NOT_ATTEST } from "./cdr-issue.js";
 //# sourceMappingURL=index.js.map

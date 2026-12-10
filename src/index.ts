@@ -36,3 +36,4 @@ export type {
   Verdict,
   CheckResult,
 } from "./types.js";
+export { issueCdr, newKeyPair, DEFAULT_ATTESTS, DEFAULT_DOES_NOT_ATTEST, type IssueInput } from "./cdr-issue.js";

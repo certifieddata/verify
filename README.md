@@ -67,6 +67,19 @@ npx --package @certifieddata/verify cd-verify croissant.json --dir ./data
 npx --package @certifieddata/verify cdr-verify data/*.cdr.json
 ```
 
+Make a record for your own folder, with your own key (nothing leaves your machine):
+
+```bash
+npx --package @certifieddata/verify cdr-issue keygen mykey --issuer "My Lab"
+npx --package @certifieddata/verify cdr-issue sign ./data --key mykey.key.pem --key-id mykey \
+  --issuer "My Lab" --keys-url https://example.org/keys.json --name my-dataset
+npx --package @certifieddata/verify cd-verify ./data/my-dataset.cdr.json --dir ./data --keys mykey.keys.json
+```
+
+A pass means the files are the ones that were signed, by a key you chose to trust. It does not say the data is
+accurate, fair or legal to use. [SECURITY.md](SECURITY.md) lists what is and is not covered, including that only the
+file hashes and the record inside a Croissant file are checked, not its descriptions or licences.
+
 Test vectors with a published test key live in [`fixtures/cdr/`](fixtures/cdr/).
 Regenerate them with `npm run vectors`.
 
