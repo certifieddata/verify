@@ -35,7 +35,7 @@ It does not mean:
 - **The issuer is honest or competent.** A record from someone you do not trust is a signed statement from someone you do not trust.
 - **The signing time is independent evidence.** `issued_at` is written by the issuer. There is no third-party timestamp in CDR v1, so a record cannot prove it existed before a given date. A key that is later revoked is the main defence, see below.
 - **Everything in a Croissant file is covered.** Only the signed record, the `cdr:` summary fields and the hash and size of each bound `FileObject` are checked. Descriptions, licences, record sets and `contentUrl` values are not signed.
-- **The folder holds only the listed files.** Files in the folder that the record does not list are not reported. The check is "every listed file matches", not "nothing else is there".
+- **The folder holds only the listed files.** Files in the folder that the record does not list are named in a note but do not fail the check, unless you pass `--strict`. Without it the check is "every listed file matches", not "nothing else is there".
 
 ## Trusting keys
 
@@ -48,7 +48,7 @@ The verifier never trusts a key because a record names it. You decide which keys
 - Letting a retired key keep verifying records issued before its retirement date is an open question for a later version. It would rest on the issuer's own `issued_at`.
 - You can make this stricter by pinning: save a keys document you reviewed and always pass it with `--keys`.
 
-You can run your own issuer. `cdr-issue keygen` makes a key pair and `cdr-issue sign` makes a record. Nobody needs CertifiedData's permission or servers for that.
+You can run your own issuer. `cdr-issue keygen` makes a key pair and `cdr-issue sign` makes a record. Every passing check prints which keys file it trusted, because that file is the whole basis of trust. Nobody needs CertifiedData's permission or servers for that.
 
 ## Known limits of this project
 

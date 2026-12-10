@@ -58,6 +58,10 @@ export interface CdrVerifyResult {
     valid_signers: string[];
     checks: CdrCheck[];
     reason: string;
+    /** Files in --dir that the record does not list (dotfiles and *.cdr.json are ignored). */
+    unlisted_files?: string[];
+    /** Where the keys that were trusted came from (set by the command line tools). */
+    trusted_keys?: string;
 }
 export declare function sha256HexBytes(bytes: Uint8Array): string;
 /** SHA-256 of the RFC 8785 canonical bytes of the files array: the dataset version's identity. */
@@ -77,6 +81,10 @@ export interface VerifyCdrOptions {
     dir?: string;
     /** Extra keys documents (for example a reviewer's), checked after the main one. */
     extraKeys?: KeyDoc[];
+    /** Fail (DATASET_MISMATCH) when the folder holds files the record does not list. */
+    strict?: boolean;
+    /** Absolute paths inside dir to leave out of the unlisted-files check (for example the Croissant file itself). */
+    ignore?: string[];
 }
 /**
  * Verify a CDR envelope. Steps follow spec section 8:

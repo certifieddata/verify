@@ -8,6 +8,7 @@ import { basename, join, relative, resolve, sep } from "node:path";
 import { ASSURANCE_LEVELS, type AssuranceLevel } from "./cdr.js";
 import { issueCdr, newKeyPair } from "./cdr-issue.js";
 
+
 async function walk(root: string, dir: string, skip: (rel: string) => boolean, out: { path: string; bytes: Uint8Array }[]) {
   for (const e of (await readdir(dir, { withFileTypes: true })).sort((a, b) => (a.name < b.name ? -1 : 1))) {
     if (e.name.startsWith(".")) continue;
@@ -23,16 +24,42 @@ async function walk(root: string, dir: string, skip: (rel: string) => boolean, o
 const HELP = `cdr-issue: make a Certified Dataset Record for a folder, signed with your own key.
 Spec: https://certifieddata.io/spec/cdr/v1
 
-  cdr-issue keygen <name> [--issuer "Your name"]
-      Writes <name>.key.pem (keep it private) and <name>.keys.json (publish it).
+  cdr-issue keygen <name> --issuer "Your name"
+      Writes <name>.key.pem (private: keep it safe) and <name>.keys.json
+      (public: publish it, or hand it to whoever checks your records).
 
-  cdr-issue sign <folder> --key <key.pem> --key-id <id> --issuer <name> --keys-url <url> --name <dataset>
-                 [--version 1.0.0] [--assurance fingerprinted|attested|generated] [--out <file>]
-      Hashes every file in the folder (dotfiles and *.cdr.json are skipped) and writes the signed record.
-      Default output: <folder>/<name>.cdr.json. Then check it with:
-        cd-verify <record> --dir <folder> --keys <name>.keys.json
+  cdr-issue sign <folder> --key <name>.key.pem --name <dataset>
+      Hashes every file in the folder (dotfiles and *.cdr.json are skipped)
+      and writes <folder>/<dataset>.cdr.json, signed with your key.
+      The key id and issuer come from <name>.keys.json next to the key.
 
-The record names what it does not attest (accuracy, bias, legal compliance). This tool never talks to a server.`;
+      --keys-url <url>  where you publish <name>.keys.json. Optional for a
+                        test; without it the record says the keys are not
+                        published yet (urn:cdr:unpublished-keys:<key id>).
+      --version <v>     dataset version (default 1.0.0)
+      --assurance <a>   fingerprinted (default): you saw these exact bytes
+                        attested: you also make claims about the data
+                        generated: your own pipeline produced the files
+      --key-id, --issuer  override what the keys file says
+      --out <file>      write the record somewhere else
+
+  Then check it:
+      cd-verify <folder>/<dataset>.cdr.json --dir <folder> --keys <name>.keys.json
+
+The record names what it does not attest (accuracy, bias, legal compliance).
+This tool never talks to a server.`;
+
+interface KeysInfo { keyId?: string; issuer?: string; path?: string }
+
+/** Read key id and issuer from the <name>.keys.json written next to <name>.key.pem by keygen. */
+async function siblingKeys(keyPath: string): Promise<KeysInfo> {
+  const path = keyPath.replace(/\.key\.pem$/, "") + ".keys.json";
+  if (path === keyPath) return {};
+  try {
+    const doc = JSON.parse(await readFile(path, "utf8")) as { issuer?: string; keys?: { key_id?: string }[] };
+    return { keyId: doc.keys?.length === 1 ? doc.keys[0].key_id : undefined, issuer: doc.issuer, path };
+  } catch { return {}; }
+}
 
 export async function main(argv: string[]): Promise<number> {
   const [cmd, ...rest] = argv;
@@ -40,6 +67,7 @@ export async function main(argv: string[]): Promise<number> {
   const pos: string[] = [];
   const opt: Record<string, string> = {};
   for (let i = 0; i < rest.length; i++) {
+    if (rest[i] === "--help" || rest[i] === "-h") { process.stdout.write(HELP + "\n"); return 0; }
     if (rest[i].startsWith("--")) {
       const v = rest[++i];
       if (v === undefined) { process.stderr.write(`${rest[i - 1]} needs a value\n`); return 64; }
@@ -50,30 +78,47 @@ export async function main(argv: string[]): Promise<number> {
     if (cmd === "keygen") {
       const name = pos[0];
       if (!name) { process.stderr.write(HELP + "\n"); return 64; }
-      const { privateKeyPem, keysDoc } = newKeyPair(basename(name), opt.issuer ?? basename(name));
+      const keyId = basename(name);
+      const issuer = opt.issuer ?? keyId;
+      const { privateKeyPem, keysDoc } = newKeyPair(keyId, issuer);
       await writeFile(`${name}.key.pem`, privateKeyPem, { mode: 0o600, flag: "wx" });
       await writeFile(`${name}.keys.json`, JSON.stringify(keysDoc, null, 2) + "\n", { flag: "wx" });
-      process.stdout.write(`wrote ${name}.key.pem (private: keep it safe) and ${name}.keys.json (public: publish it)\nkey id: ${basename(name)}\n`);
+      process.stdout.write(`wrote ${name}.key.pem (private: keep it safe) and ${name}.keys.json (public)\nkey id: ${keyId}, issuer: ${issuer}\n`);
+      if (!opt.issuer) process.stdout.write(`tip: pass --issuer "Your name" so records say who signed them\n`);
       return 0;
     }
     if (cmd === "sign") {
       const folder = pos[0];
-      const need = ["key", "key-id", "issuer", "keys-url", "name"].filter((k) => !opt[k]);
-      if (!folder || need.length) { process.stderr.write(`missing: ${folder ? "" : "<folder> "}${need.map((k) => "--" + k).join(" ")}\n${HELP}\n`); return 64; }
+      if (!folder || !opt.key || !opt.name) {
+        process.stderr.write(`missing: ${[folder ? "" : "<folder>", opt.key ? "" : "--key", opt.name ? "" : "--name"].filter(Boolean).join(" ")}\n\n${HELP}\n`);
+        return 64;
+      }
+      const side = await siblingKeys(opt.key);
+      const keyId = opt["key-id"] ?? side.keyId;
+      const issuer = opt.issuer ?? side.issuer;
+      if (!keyId || !issuer) {
+        process.stderr.write(`could not find ${opt.key.replace(/\.key\.pem$/, "")}.keys.json next to the key, so pass --key-id and --issuer\n`);
+        return 64;
+      }
+      if (side.issuer && opt.issuer && side.issuer !== opt.issuer) {
+        process.stderr.write(`note: --issuer "${opt.issuer}" differs from "${side.issuer}" in ${side.path}\n`);
+      }
       const assurance = (opt.assurance ?? "fingerprinted") as AssuranceLevel;
       if (!ASSURANCE_LEVELS.includes(assurance) || assurance === "reviewed") { process.stderr.write("--assurance must be fingerprinted, attested or generated (a reviewed record needs two signers)\n"); return 64; }
+      const keysUrl = opt["keys-url"] ?? `urn:cdr:unpublished-keys:${encodeURIComponent(keyId)}`;
       const root = resolve(folder);
       const outPath = resolve(opt.out ?? join(root, `${opt.name}.cdr.json`));
       const files: { path: string; bytes: Uint8Array }[] = [];
       await walk(root, root, (rel) => rel.endsWith(".cdr.json") || join(root, rel) === outPath, files);
       const rec = issueCdr({
-        files, privateKeyPem: await readFile(opt.key, "utf8"), keyId: opt["key-id"],
-        issuer: { name: opt.issuer, keys_url: opt["keys-url"] },
+        files, privateKeyPem: await readFile(opt.key, "utf8"), keyId,
+        issuer: { name: issuer, keys_url: keysUrl },
         dataset: { name: opt.name, version: opt.version ?? "1.0.0" },
         assurance_level: assurance,
       });
       await writeFile(outPath, JSON.stringify(rec, null, 2) + "\n");
-      process.stdout.write(`signed ${files.length} file${files.length === 1 ? "" : "s"}; record ${rec.payload.record_id}\nwrote ${outPath}\n`);
+      process.stdout.write(`signed ${files.length} file${files.length === 1 ? "" : "s"} as ${issuer} (key ${keyId}); record ${rec.payload.record_id}\nwrote ${outPath}\n`);
+      if (!opt["keys-url"]) process.stdout.write(`note: no --keys-url, so the record says your keys are not published yet. Fine for a test; pass --keys-url before you share it.\n`);
       return 0;
     }
     process.stderr.write(`unknown command ${cmd}\n${HELP}\n`);

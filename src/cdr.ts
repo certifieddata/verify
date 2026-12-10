@@ -8,7 +8,7 @@
 // here reads a server's opinion of its own signature.
 
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { isAbsolute, join, normalize, sep } from "node:path";
 import { canonicalizeToBytes } from "./canonicalize.js";
 import { verifyEd25519 } from "./manifest.js";
@@ -72,6 +72,10 @@ export interface CdrVerifyResult {
   valid_signers: string[];
   checks: CdrCheck[];
   reason: string;
+  /** Files in --dir that the record does not list (dotfiles and *.cdr.json are ignored). */
+  unlisted_files?: string[];
+  /** Where the keys that were trusted came from (set by the command line tools). */
+  trusted_keys?: string;
 }
 
 const HEX64 = /^[0-9a-f]{64}$/;
@@ -174,6 +178,24 @@ export interface VerifyCdrOptions {
   dir?: string;
   /** Extra keys documents (for example a reviewer's), checked after the main one. */
   extraKeys?: KeyDoc[];
+  /** Fail (DATASET_MISMATCH) when the folder holds files the record does not list. */
+  strict?: boolean;
+  /** Absolute paths inside dir to leave out of the unlisted-files check (for example the Croissant file itself). */
+  ignore?: string[];
+}
+
+/** Every regular file under dir, as "/"-separated relative paths. Dotfiles and folders are skipped. */
+async function listFolder(dir: string, rel = ""): Promise<string[]> {
+  const out: string[] = [];
+  let entries;
+  try { entries = await readdir(join(dir, rel), { withFileTypes: true }); } catch { return out; }
+  for (const e of entries) {
+    if (e.name.startsWith(".")) continue;
+    const r = rel ? `${rel}/${e.name}` : e.name;
+    if (e.isDirectory()) out.push(...(await listFolder(dir, r)));
+    else if (e.isFile()) out.push(r);
+  }
+  return out.sort();
 }
 
 /**
@@ -246,6 +268,15 @@ export async function verifyCdr(doc: unknown, keys: KeyDoc, opts: VerifyCdrOptio
       out.checks.push({ name: `file ${f.path}`, result: ok ? "pass" : "fail", detail: ok ? undefined : `sha256 ${h}, ${buf.length} bytes` });
       if (!ok) mismatch = true;
     }
+    const listed = new Set(p.files.map((f) => f.path));
+    const ignore = new Set((opts.ignore ?? []).map((x) => normalize(x)));
+    out.unlisted_files = (await listFolder(opts.dir)).filter(
+      (r) => !listed.has(r) && !r.endsWith(".cdr.json") && !ignore.has(normalize(join(opts.dir as string, ...r.split("/")))),
+    );
+    if (out.unlisted_files.length && opts.strict) {
+      out.checks.push({ name: "unlisted files", result: "fail", detail: `not in the record: ${out.unlisted_files.join(", ")}` });
+      mismatch = true;
+    }
   } else {
     out.checks.push({ name: "files", result: "skipped", detail: "no folder given; only the record was checked" });
   }
@@ -255,6 +286,9 @@ export async function verifyCdr(doc: unknown, keys: KeyDoc, opts: VerifyCdrOptio
   if (p.assurance_level === "reviewed" && out.valid_signers.length < 2) {
     return { ...out, verdict: "UNKNOWN_KEY", reason: "a reviewed record needs a second, reviewer signature from a key you supplied" };
   }
-  if (mismatch) return { ...out, verdict: "DATASET_MISMATCH", reason: "one or more files do not match the record" };
-  return { ...out, verdict: "VALID", reason: opts.dir ? "signature, manifest and every file match" : "signature and manifest match (files not checked)" };
+  if (mismatch) {
+    const onlyExtra = out.checks.every((c) => c.result !== "fail" || c.name === "unlisted files");
+    return { ...out, verdict: "DATASET_MISMATCH", reason: onlyExtra ? "the folder has files the record does not list (--strict)" : "one or more files do not match the record" };
+  }
+  return { ...out, verdict: "VALID", reason: opts.dir ? "signature, manifest and every listed file match" : "signature and manifest match (files not checked)" };
 }
