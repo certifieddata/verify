@@ -83,6 +83,17 @@ file hashes and the record inside a Croissant file are checked, not its descript
 Test vectors with a published test key live in [`fixtures/cdr/`](fixtures/cdr/).
 Regenerate them with `npm run vectors`.
 
+### Python
+
+The same record and Croissant checks, with the same verdicts and exit codes, are on PyPI:
+
+```bash
+pip install certifieddata-verify
+cdr-verify dataset.cdr.json --dir ./data
+```
+
+Source: [certifieddata-public/python/certifieddata-verify](https://github.com/certifieddata/certifieddata-public/tree/main/python/certifieddata-verify).
+
 ### pre-commit
 
 ```yaml
