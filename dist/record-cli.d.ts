@@ -14,7 +14,11 @@ export interface RecordRunOptions {
     noCache?: boolean;
     /** Default the data folder to the record's own folder. */
     dirFromRecord?: boolean;
+    /** Fail when the folder has files the record does not list. */
+    strict?: boolean;
 }
+/** A plain description of where the trusted keys came from. */
+export declare function keysSource(opts: RecordRunOptions): string;
 export declare function runRecord(rec: {
     kind: RecordKind;
     doc: unknown;

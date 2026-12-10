@@ -108,7 +108,7 @@ test("--json on tampered cert returns verdict INVALID with signature=fail", asyn
 test("--help — exits 0 and prints usage", async () => {
   const r = await run(["--help"]);
   assert.equal(r.code, 0);
-  assert.match(r.stdout, /certifieddata-verify/);
+  assert.match(r.stdout, /^cd-verify /);
   assert.match(r.stdout, /Exit codes/);
 });
 

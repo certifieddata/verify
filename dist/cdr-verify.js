@@ -12,21 +12,27 @@ Verify Certified Dataset Records (CDR v1) or Croissant files that carry one.
 Spec: https://certifieddata.io/spec/cdr/v1
 
 Options:
-  --keys <path>    keys document to trust (default: CertifiedData's published keys)
+  --keys <path>    the issuer's public keys file to trust (default: CertifiedData's published keys)
   --dir <path>     folder the record's files live in (default: the record's folder)
   --record-only    check the signature and manifest, not the data files
+  --strict         also fail when the folder has files the record does not list
   --offline        no network (needs --keys or a fresh key cache)
   --json           one JSON result per line
   --help
 
-Exit code is the worst result: 0 VALID, 1 INVALID or DATASET_MISMATCH,
-2 UNKNOWN_KEY, 3 MALFORMED, 64 usage.`;
+Exit code is the worst result:
+  0   VALID             signature good and every listed file matches
+  1   INVALID           the record was changed after signing, or a signature is bad
+  1   DATASET_MISMATCH  the record is fine but a file differs or is missing
+  2   UNKNOWN_KEY       no signature from a key in the keys file you trust
+  3   MALFORMED         not a readable record
+  64  usage error`;
 const COLOR = process.stdout.isTTY && !process.env.NO_COLOR;
 const paint = (tag, ok) => !COLOR ? tag : ok === true ? `\x1b[32m${tag}\x1b[0m` : ok === null ? `\x1b[33m${tag}\x1b[0m` : `\x1b[31m${tag}\x1b[0m`;
 export async function main(argv) {
     const files = [];
     let keys, dir;
-    let json = false, offline = false, recordOnly = false;
+    let json = false, offline = false, recordOnly = false, strict = false;
     for (let i = 0; i < argv.length; i++) {
         const a = argv[i];
         if (a === "--help" || a === "-h") {
@@ -39,6 +45,8 @@ export async function main(argv) {
             offline = true;
         else if (a === "--record-only")
             recordOnly = true;
+        else if (a === "--strict")
+            strict = true;
         else if (a === "--keys" || a === "--dir") {
             const v = argv[++i];
             if (!v) {
@@ -75,7 +83,7 @@ export async function main(argv) {
             continue;
         }
         try {
-            const r = await runRecord(rec, { keys, dir: recordOnly ? undefined : dir, offline, dirFromRecord: !recordOnly });
+            const r = await runRecord(rec, { keys, dir: recordOnly ? undefined : dir, offline, strict, dirFromRecord: !recordOnly });
             if (json)
                 process.stdout.write(JSON.stringify({ file: f, ...r }) + "\n");
             else

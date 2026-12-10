@@ -6,37 +6,51 @@ import { isCertV2, verifyCertificateV2 } from "./cert-v2.js";
 import { fetchReceipt, loadReceiptKey, verifyReceiptEnvelope } from "./receipt.js";
 import { resolveArtifactKind } from "./resolve.js";
 import { formatRecord, readLocalRecord, recordExitCode, runRecord } from "./record-cli.js";
-const HELP = `certifieddata-verify <id|path|url|-> [options]
+const HELP = `cd-verify <record.cdr.json | croissant.json> --dir <folder> --keys <keys.json> [options]
 
-Verify a CertifiedData.io certificate or Agent Commerce payment receipt.
+Check a dataset folder against its signed record (Certified Dataset Record,
+CDR v1), or a Croissant file that carries one. Runs offline: the signature,
+the file list and every file hash are checked on this machine.
+Spec: https://certifieddata.io/spec/cdr/v1
 
-The artifact is fetched from CertifiedData, but the verdict is not: the
-Ed25519 signature is verified locally against the published public key.
-
-Inputs:
-  <id>              certification UUID (resolved against the public API)
-  <path.json>       local certificate file, Certified Dataset Record (CDR v1),
-                    or Croissant file carrying a CDR (cdr:record)
-  <https://...>     direct URL to a certificate JSON
-  -                 read certificate JSON from stdin
-
-Options:
-  --dataset <path>  recompute SHA-256 of dataset file and compare to cert.dataset_hash
-  --dir <path>      CDR / Croissant: folder holding the files the record lists
-  --type <t>        force artifact kind: certificate | receipt (bare UUIDs
-                    are probed against both public endpoints; if both exist
-                    the CLI refuses to guess and requires --type)
-  --keys <path>     certificates: local keys document instead of .well-known
-  --key <pem>       receipts: local Agent Commerce public-key PEM
-  --offline         do not touch the network (requires --keys or a fresh cache)
-  --no-cache        bypass ~/.certifieddata/keys.json cache
+  --dir <path>      folder holding the files the record lists. Files in it
+                    that the record does not list are named in a note.
+  --strict          also fail when the folder has files the record does not list
+  --keys <path>     the issuer's public keys file (signing-keys.v1) to trust.
+                    Without it, CertifiedData's published keys are used.
+                    A pass is only as good as where you got this file.
+  --offline         do not touch the network (use with --keys)
   --json            machine-readable output
-  --version         print version
-  --help            this message
+  --version, --help
+
+Assurance levels (what the issuer says it did):
+  fingerprinted     saw these exact bytes at this time. Nothing more.
+  attested          the submitter made claims about the data; the issuer signed
+                    the fingerprint, not the claims
+  generated         the issuer's own pipeline produced the files and recorded how
+  reviewed          a named third party examined the claims and signed too
+                    (needs two valid signatures)
 
 Exit codes:
-  0  VALID    1  INVALID    2  UNKNOWN_KEY    3  MALFORMED
-  4  NETWORK  64 USAGE`;
+  0   VALID             signature good and every listed file matches
+  1   INVALID           the record was changed after signing, or a signature is bad
+  1   DATASET_MISMATCH  the record is fine but a file differs or is missing
+  2   UNKNOWN_KEY       no signature from a key in the keys file you trust
+  3   MALFORMED         not a readable record or certificate
+  4   NETWORK           a needed download failed
+  64  USAGE             bad arguments
+
+Make your own record: cdr-issue --help
+
+Hosted CertifiedData certificates and Agent Commerce receipts:
+  cd-verify <certificate id | path.json | https://... | ->
+  --dataset <path>  compare a file's SHA-256 to the certificate's dataset_hash
+  --type <t>        certificate | receipt (needed only if an id is both)
+  --keys <path>     local keys document instead of CertifiedData's published one
+  --key <pem>       receipts: local Agent Commerce public-key PEM
+  --no-cache        do not use the 24-hour key cache in ~/.certifieddata/keys.json
+  These fetch the certificate from CertifiedData, then check its Ed25519
+  signature locally against the published key.`;
 const EXIT = {
     VALID: 0, INVALID: 1, UNKNOWN_KEY: 2, MALFORMED: 3, NETWORK: 4, USAGE: 64,
 };
@@ -73,7 +87,7 @@ export async function main(argv) {
     const record = await readLocalRecord(target);
     if (record) {
         try {
-            const r = await runRecord(record, { keys: args.keys, dir: args.dir, offline: args.offline, noCache: args.noCache });
+            const r = await runRecord(record, { keys: args.keys, dir: args.dir, offline: args.offline, noCache: args.noCache, strict: args.strict });
             if (args.json)
                 process.stdout.write(JSON.stringify(r) + "\n");
             else
@@ -179,7 +193,7 @@ export async function main(argv) {
     return verdictToExit(result);
 }
 function parseArgs(argv) {
-    const out = { positional: [], json: false, offline: false, noCache: false, help: false, version: false };
+    const out = { positional: [], json: false, offline: false, noCache: false, strict: false, help: false, version: false };
     for (let i = 0; i < argv.length; i++) {
         const a = argv[i];
         switch (a) {
@@ -199,6 +213,9 @@ function parseArgs(argv) {
                 break;
             case "--no-cache":
                 out.noCache = true;
+                break;
+            case "--strict":
+                out.strict = true;
                 break;
             case "--dataset":
                 out.dataset = requireValue(argv, ++i, a);

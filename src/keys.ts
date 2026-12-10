@@ -29,7 +29,12 @@ export interface LoadKeysOptions {
 
 export async function loadKeys(opts: LoadKeysOptions = {}): Promise<KeyDoc> {
   if (opts.keysFile) {
-    return parseKeyDoc(await readFile(opts.keysFile, "utf8"));
+    let body: string;
+    try { body = await readFile(opts.keysFile, "utf8"); } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === "ENOENT") throw new Error(`keys file not found: ${opts.keysFile}. Pass --keys with the path to the issuer's public keys file (for example mykey.keys.json).`);
+      throw e;
+    }
+    return parseKeyDoc(body);
   }
 
   const cachePath = opts.cachePath ?? CACHE_PATH;
@@ -38,7 +43,11 @@ export async function loadKeys(opts: LoadKeysOptions = {}): Promise<KeyDoc> {
     if (opts.noCache) {
       throw new Error("offline mode requires --keys <file> when --no-cache is set");
     }
-    return parseKeyDoc(await readFile(cachePath, "utf8"));
+    const cached = await readFile(cachePath, "utf8").catch(() => null);
+    if (cached === null) {
+      throw new Error("no keys to check against offline. Pass --keys <keys.json> with the issuer's public keys file, or run once without --offline to save CertifiedData's published keys.");
+    }
+    return parseKeyDoc(cached);
   }
 
   if (!opts.noCache) {

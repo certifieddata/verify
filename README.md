@@ -46,7 +46,7 @@ regulation.
 
 ## Certified Dataset Records and Croissant
 
-Version 0.2.0 adds the [Certified Dataset Record (CDR) v1](https://certifieddata.io/spec/cdr/v1):
+Since 0.2.0 this package reads the [Certified Dataset Record (CDR) v1](https://certifieddata.io/spec/cdr/v1):
 a signed list of a dataset's files and hashes, a short account of where the data
 came from, an assurance level (`fingerprinted`, `attested`, `generated` or
 `reviewed`), and a required list of what the record does **not** prove.
@@ -67,16 +67,39 @@ npx --package @certifieddata/verify cd-verify croissant.json --dir ./data
 npx --package @certifieddata/verify cdr-verify data/*.cdr.json
 ```
 
-Make a record for your own folder, with your own key (nothing leaves your machine):
+Make a record for your own folder with your own key, then check it. Nothing leaves your machine.
 
 ```bash
-npx --package @certifieddata/verify cdr-issue keygen mykey --issuer "My Lab"
-npx --package @certifieddata/verify cdr-issue sign ./data --key mykey.key.pem --key-id mykey \
-  --issuer "My Lab" --keys-url https://example.org/keys.json --name my-dataset
-npx --package @certifieddata/verify cd-verify ./data/my-dataset.cdr.json --dir ./data --keys mykey.keys.json
+npm i -g @certifieddata/verify          # or prefix each command with: npx -p @certifieddata/verify
+
+cdr-issue keygen mykey --issuer "My Lab"
+cdr-issue sign ./data --key mykey.key.pem --name my-dataset
+cd-verify ./data/my-dataset.cdr.json --dir ./data --keys mykey.keys.json
 ```
 
-A pass means the files are the ones that were signed, by a key you chose to trust. It does not say the data is
+`sign` takes the key id and issuer from `mykey.keys.json`, which `keygen` writes next to the key. Add
+`--keys-url https://...` once you publish that file somewhere; without it the record says the keys are not published yet,
+which is fine for a test.
+
+A pass looks like this, and names the keys it trusted:
+
+```
+✓ VALID  record 9b3e…
+    dataset     my-dataset@1.0.0
+    assurance   fingerprinted
+    issuer      My Lab
+    signed by   mykey
+    keys from   /home/you/mykey.keys.json
+    ...
+    signature, manifest and every listed file match
+    Trust comes from where you got that keys file. This check can't tell you whether the signer is who they say.
+```
+
+Change one character in a file and you get `DATASET_MISMATCH` (exit 1). Delete a file and you get the same, with the file
+marked missing. Edit the record (say, the issuer name) and you get `INVALID`. Add a file the record does not list and it
+still passes, with a note naming that file; add `--strict` to make that fail too.
+
+A pass means the listed files are the ones that were signed, by a key you chose to trust. It does not say the data is
 accurate, fair or legal to use. [SECURITY.md](SECURITY.md) lists what is and is not covered, including that only the
 file hashes and the record inside a Croissant file are checked, not its descriptions or licences.
 

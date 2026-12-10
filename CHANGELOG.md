@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.3.1] - 2026-12-09
+
+### Changed
+
+- `cd-verify` names files in `--dir` that the record does not list, and the summary now reads "every listed file
+  match". New `--strict` flag (also on `cdr-verify`) fails on unlisted files.
+- A passing check prints the keys file or URL it trusted and the key id, plus a line on where trust comes from.
+- `cdr-issue sign` reads the key id and issuer from the `.keys.json` that `keygen` writes, so `--key-id` and `--issuer`
+  are optional. `--keys-url` is optional too (the record then says the keys are not published yet). It warns if
+  `--issuer` disagrees with the keys file.
+- `cd-verify --help` leads with dataset records, documents every exit code (including `DATASET_MISMATCH`) and each
+  assurance level, and moves hosted certificates and receipts to their own section.
+- A missing keys file or key cache gives a hint to pass `--keys` instead of a raw `ENOENT`.
+
 ## [0.3.0] - 2026-12-09
 
 ### Added
