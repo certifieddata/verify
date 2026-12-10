@@ -1,6 +1,6 @@
 {
   "name": "@certifieddata/verify",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Verify CertifiedData.io certificates, Certified Dataset Records (CDR v1) and Croissant files that carry them. Offline, audit-friendly, zero crypto dependencies.",
   "type": "module",
   "bin": {
