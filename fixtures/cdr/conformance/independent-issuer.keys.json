@@ -1,0 +1,14 @@
+{
+  "schema": "signing-keys.v1",
+  "issuer": "Example Independent Lab (test vectors, made up)",
+  "note": "TEST KEY ONLY. Derived from a published seed in conformance/generate.mjs.",
+  "keys": [
+    {
+      "key_id": "example-lab-2026",
+      "algorithm": "Ed25519",
+      "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAzAmI/eQkhYFot9p3j8UlB5rQfOXnvC4HfHYt+bK697k=\n-----END PUBLIC KEY-----\n"
+    }
+  ],
+  "retired": [],
+  "revoked": []
+}

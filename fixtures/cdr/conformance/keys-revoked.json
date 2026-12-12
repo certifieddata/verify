@@ -1,0 +1,16 @@
+{
+  "schema": "signing-keys.v1",
+  "issuer": "CDR test vectors (not a real issuer)",
+  "note": "TEST KEY ONLY. Derived from a published seed in conformance/generate.mjs.",
+  "keys": [
+    {
+      "key_id": "cdr-test-vector-2026-12",
+      "algorithm": "Ed25519",
+      "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAJ6EmkzONV1PuhNqP6oIQVZITmxdKo1Nli4DzNhK9Ki0=\n-----END PUBLIC KEY-----\n"
+    }
+  ],
+  "retired": [],
+  "revoked": [
+    "cdr-test-vector-2026-12"
+  ]
+}

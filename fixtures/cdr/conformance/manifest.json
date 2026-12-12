@@ -1,0 +1,314 @@
+{
+  "schema": "certifieddata.cdr.conformance.v1",
+  "spec": "https://certifieddata.io/spec/cdr/v1",
+  "note": "Paths are relative to this file. Every key here is a test key from a published seed. Run: node run.mjs --cmd \"<your verifier> {record} --keys {keys} {dir} {strict}\"",
+  "exit_codes": {
+    "VALID": 0,
+    "INVALID": 1,
+    "DATASET_MISMATCH": 1,
+    "UNKNOWN_KEY": 2,
+    "MALFORMED": 3
+  },
+  "cases": [
+    {
+      "id": "valid",
+      "description": "Signature, manifest and every listed file match.",
+      "record": "../valid.cdr.json",
+      "keys": "../keys.json",
+      "dir": "../data",
+      "strict": false,
+      "expect": {
+        "verdict": "VALID",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "valid-record-only",
+      "description": "Record checked without the files: signature and manifest only.",
+      "record": "../valid.cdr.json",
+      "keys": "../keys.json",
+      "dir": null,
+      "strict": false,
+      "expect": {
+        "verdict": "VALID",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "valid-unlisted-file",
+      "description": "An extra file in the folder is reported but does not fail a normal check.",
+      "record": "../valid.cdr.json",
+      "keys": "../keys.json",
+      "dir": "extra-file-data",
+      "strict": false,
+      "expect": {
+        "verdict": "VALID",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "croissant",
+      "description": "A Croissant 1.1 file carrying the record in cdr:record.",
+      "record": "../data/croissant.json",
+      "keys": "../keys.json",
+      "dir": "../data",
+      "strict": false,
+      "expect": {
+        "verdict": "VALID",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "independent-issuer",
+      "description": "A second, unrelated issuer signs the same files with its own key; the buyer trusts that issuer's keys file. No CertifiedData key or server is involved.",
+      "record": "independent-issuer.cdr.json",
+      "keys": "independent-issuer.keys.json",
+      "dir": "../data",
+      "strict": false,
+      "expect": {
+        "verdict": "VALID",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "key-rotation",
+      "description": "Signed by a newer key; the keys file lists both the old and the new key.",
+      "record": "rotated-key.cdr.json",
+      "keys": "keys-rotated.json",
+      "dir": "../data",
+      "strict": false,
+      "expect": {
+        "verdict": "VALID",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "independent-issuer-not-trusted",
+      "description": "A good signature from a key the verifier was not told to trust is never VALID.",
+      "record": "independent-issuer.cdr.json",
+      "keys": "../keys.json",
+      "dir": "../data",
+      "strict": false,
+      "expect": {
+        "verdict": "UNKNOWN_KEY",
+        "exit_code": 2
+      }
+    },
+    {
+      "id": "rotated-key-not-published",
+      "description": "Signed by a key the trusted keys file does not list yet.",
+      "record": "rotated-key.cdr.json",
+      "keys": "../keys.json",
+      "dir": "../data",
+      "strict": false,
+      "expect": {
+        "verdict": "UNKNOWN_KEY",
+        "exit_code": 2
+      }
+    },
+    {
+      "id": "reviewed-one-signature",
+      "description": "A reviewed record needs a second, reviewer signature.",
+      "record": "reviewed-one-signature.cdr.json",
+      "keys": "../keys.json",
+      "dir": null,
+      "strict": false,
+      "expect": {
+        "verdict": "UNKNOWN_KEY",
+        "exit_code": 2
+      }
+    },
+    {
+      "id": "tampered-record",
+      "description": "One claim edited after signing.",
+      "record": "../tampered-record.cdr.json",
+      "keys": "../keys.json",
+      "dir": "../data",
+      "strict": false,
+      "expect": {
+        "verdict": "INVALID",
+        "exit_code": 1
+      }
+    },
+    {
+      "id": "substituted-signer",
+      "description": "Signed by a different key while claiming the trusted key id.",
+      "record": "substituted-signer.cdr.json",
+      "keys": "../keys.json",
+      "dir": null,
+      "strict": false,
+      "expect": {
+        "verdict": "INVALID",
+        "exit_code": 1
+      }
+    },
+    {
+      "id": "non-canonical-signature",
+      "description": "Signature made over JSON.stringify bytes instead of RFC 8785 canonical JSON.",
+      "record": "non-canonical-signature.cdr.json",
+      "keys": "../keys.json",
+      "dir": null,
+      "strict": false,
+      "expect": {
+        "verdict": "INVALID",
+        "exit_code": 1
+      }
+    },
+    {
+      "id": "wrong-algorithm",
+      "description": "Signature labelled with an algorithm other than Ed25519.",
+      "record": "wrong-algorithm.cdr.json",
+      "keys": "../keys.json",
+      "dir": null,
+      "strict": false,
+      "expect": {
+        "verdict": "INVALID",
+        "exit_code": 1
+      }
+    },
+    {
+      "id": "manifest-mismatch",
+      "description": "Correctly signed, but manifest_sha256 does not match the files list.",
+      "record": "manifest-mismatch.cdr.json",
+      "keys": "../keys.json",
+      "dir": null,
+      "strict": false,
+      "expect": {
+        "verdict": "INVALID",
+        "exit_code": 1
+      }
+    },
+    {
+      "id": "revoked-key",
+      "description": "The signing key is listed under revoked[].",
+      "record": "../valid.cdr.json",
+      "keys": "keys-revoked.json",
+      "dir": null,
+      "strict": false,
+      "expect": {
+        "verdict": "INVALID",
+        "exit_code": 1
+      }
+    },
+    {
+      "id": "retired-key",
+      "description": "The signing key is listed under retired[] (this suite treats retired like revoked).",
+      "record": "../valid.cdr.json",
+      "keys": "keys-retired.json",
+      "dir": null,
+      "strict": false,
+      "expect": {
+        "verdict": "INVALID",
+        "exit_code": 1
+      }
+    },
+    {
+      "id": "croissant-hash-mismatch",
+      "description": "A Croissant FileObject sha256 disagrees with the signed record.",
+      "record": "../croissant-hash-mismatch.json",
+      "keys": "../keys.json",
+      "dir": "../data",
+      "strict": false,
+      "expect": {
+        "verdict": "INVALID",
+        "exit_code": 1
+      }
+    },
+    {
+      "id": "tampered-data",
+      "description": "One data file changed by one row.",
+      "record": "../valid.cdr.json",
+      "keys": "../keys.json",
+      "dir": "../tampered-data",
+      "strict": false,
+      "expect": {
+        "verdict": "DATASET_MISMATCH",
+        "exit_code": 1
+      }
+    },
+    {
+      "id": "missing-file",
+      "description": "A listed file is not in the folder.",
+      "record": "../valid.cdr.json",
+      "keys": "../keys.json",
+      "dir": "missing-file-data",
+      "strict": false,
+      "expect": {
+        "verdict": "DATASET_MISMATCH",
+        "exit_code": 1
+      }
+    },
+    {
+      "id": "unlisted-file-strict",
+      "description": "With --strict, a file the record does not list fails the check.",
+      "record": "../valid.cdr.json",
+      "keys": "../keys.json",
+      "dir": "extra-file-data",
+      "strict": true,
+      "expect": {
+        "verdict": "DATASET_MISMATCH",
+        "exit_code": 1
+      }
+    },
+    {
+      "id": "unsorted-files",
+      "description": "files not sorted by path.",
+      "record": "../unsorted-files.cdr.json",
+      "keys": "../keys.json",
+      "dir": null,
+      "strict": false,
+      "expect": {
+        "verdict": "MALFORMED",
+        "exit_code": 3
+      }
+    },
+    {
+      "id": "no-signatures",
+      "description": "An envelope with an empty signatures list.",
+      "record": "no-signatures.cdr.json",
+      "keys": "../keys.json",
+      "dir": null,
+      "strict": false,
+      "expect": {
+        "verdict": "MALFORMED",
+        "exit_code": 3
+      }
+    },
+    {
+      "id": "wrong-schema-version",
+      "description": "schema_version is not certifieddata.cdr.v1.",
+      "record": "wrong-schema-version.cdr.json",
+      "keys": "../keys.json",
+      "dir": null,
+      "strict": false,
+      "expect": {
+        "verdict": "MALFORMED",
+        "exit_code": 3
+      }
+    },
+    {
+      "id": "missing-does-not-attest",
+      "description": "The required does_not_attest list is missing.",
+      "record": "missing-does-not-attest.cdr.json",
+      "keys": "../keys.json",
+      "dir": null,
+      "strict": false,
+      "expect": {
+        "verdict": "MALFORMED",
+        "exit_code": 3
+      }
+    },
+    {
+      "id": "unsafe-path",
+      "description": "A file path that climbs out of the dataset folder.",
+      "record": "unsafe-path.cdr.json",
+      "keys": "../keys.json",
+      "dir": null,
+      "strict": false,
+      "expect": {
+        "verdict": "MALFORMED",
+        "exit_code": 3
+      }
+    }
+  ]
+}
