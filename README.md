@@ -1,5 +1,10 @@
 # @certifieddata/verify
 
+## Direction: agent acquisition and independent verification
+
+Free, independent verification is central to agent adoption: a buyer should be able to check compatible evidence and exact delivered bytes without a CertifiedData account or paid subscription. The roadmap prioritizes offline conformance vectors, machine-readable outcomes, explicit issuer trust, key rotation and negative tests across supported record types. A valid signature is not a compliance verdict or proof of the truth of signed claims. See [agent commerce SDK and examples](https://github.com/certifieddata/certifieddata-agent-commerce-public).
+
+
 [![npm](https://img.shields.io/npm/v/@certifieddata/verify.svg)](https://www.npmjs.com/package/@certifieddata/verify)
 [![CI](https://github.com/certifieddata/verify/actions/workflows/ci.yml/badge.svg)](https://github.com/certifieddata/verify/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
