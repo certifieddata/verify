@@ -1,0 +1,100 @@
+{
+  "schema_version": "certifieddata.cdr.envelope.v1",
+  "payload": {
+    "schema_version": "certifieddata.cdr.v1",
+    "record_id": "6f0c2a1e-4b7d-4c3a-9e15-2d8b7a6c5f40",
+    "issued_at": "2026-12-09T12:00:00Z",
+    "issuer": {
+      "name": "CDR test vectors (not a real issuer)",
+      "keys_url": "https://certifieddata.io/spec/cdr/v1/vectors/keys.json"
+    },
+    "assurance_level": "reviewed",
+    "dataset": {
+      "name": "tiny-card-transactions",
+      "version": "1.0.0",
+      "description": "A 20-row made-up table for testing verifiers.",
+      "license": "CC0-1.0",
+      "synthetic": true
+    },
+    "files": [
+      {
+        "path": "datasheet.txt",
+        "sha256": "bf25ba58f4192f2b807ab0b6389b33548a5eba73c8decc8e4bf81e2ae0b599f3",
+        "size_bytes": 321,
+        "media_type": "text/plain"
+      },
+      {
+        "path": "transactions.csv",
+        "sha256": "eced74e0c8c6720eba5c6a984ff9c9368737aef9b1aea74ad63b90915ff39507",
+        "size_bytes": 598,
+        "rows": 20,
+        "media_type": "text/csv"
+      }
+    ],
+    "manifest_sha256": "e2e4f46d971b2de73e3ba66e69fad52bee5732da5234ddab95d18c66c99a4ef6",
+    "columns": [
+      {
+        "name": "transaction_id",
+        "type": "string",
+        "pii_class": "none"
+      },
+      {
+        "name": "amount",
+        "type": "decimal",
+        "pii_class": "none"
+      },
+      {
+        "name": "merchant_category",
+        "type": "string",
+        "pii_class": "none"
+      },
+      {
+        "name": "card_present",
+        "type": "boolean",
+        "pii_class": "none"
+      },
+      {
+        "name": "is_fraud",
+        "type": "integer",
+        "pii_class": "none"
+      }
+    ],
+    "origin": {
+      "kind": "generated",
+      "method": "fixed rule",
+      "tool": "fixtures/cdr/generate.mjs",
+      "tool_version": "1"
+    },
+    "privacy": {
+      "real_personal_data_used": false,
+      "pii_scan": {
+        "tool": "@certifieddata/pii-scan",
+        "result": "none_found"
+      },
+      "differential_privacy": {
+        "implemented": false,
+        "external_review": "none"
+      }
+    },
+    "documentation": {
+      "datasheet_sha256": "bf25ba58f4192f2b807ab0b6389b33548a5eba73c8decc8e4bf81e2ae0b599f3"
+    },
+    "attests": [
+      "The files listed here had these exact SHA-256 hashes when this record was signed.",
+      "The issuer's own pipeline produced these files with the method named in origin."
+    ],
+    "does_not_attest": [
+      "That the data is accurate, representative or fit for any purpose.",
+      "That the data is free of bias.",
+      "That anyone complies with any law or standard because of this record."
+    ],
+    "verify_url": "https://certifieddata.io/spec/cdr/v1#test-vectors"
+  },
+  "signatures": [
+    {
+      "alg": "Ed25519",
+      "key_id": "cdr-test-vector-2026-12",
+      "value": "JBHGWfmwTKyhpDL4W0E3uJBVbKYcvDcHNXfhWSiJ82eQBbyraz_bPDtC2hv0njaeXcjMdhbmgN0SBABRZwevBg"
+    }
+  ]
+}

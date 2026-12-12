@@ -63,10 +63,11 @@
     "prepare": "npm run build",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src/",
-    "test": "tsc -p tsconfig.json && node --test dist/canonicalize.test.js dist/verify.test.js dist/cert-v2.test.js dist/cli.test.js dist/receipt.test.js dist/receipt-vectors.test.js dist/exit-codes.test.js dist/bin-invocation.test.js dist/cdr.test.js dist/cdr-issue.test.js dist/ux.test.js dist/manifest.test.js dist/require-esm.test.js",
+    "test": "tsc -p tsconfig.json && node --test dist/canonicalize.test.js dist/verify.test.js dist/cert-v2.test.js dist/cli.test.js dist/receipt.test.js dist/receipt-vectors.test.js dist/exit-codes.test.js dist/bin-invocation.test.js dist/cdr.test.js dist/cdr-issue.test.js dist/cdr-conformance.test.js dist/ux.test.js dist/manifest.test.js dist/require-esm.test.js",
     "fixtures": "node fixtures/generate.mjs",
     "prepublishOnly": "npm run build && npm test",
-    "vectors": "npm run build && node fixtures/cdr/generate.mjs"
+    "vectors": "npm run build && node fixtures/cdr/generate.mjs && node fixtures/cdr/conformance/generate.mjs",
+    "conformance": "npm run build && node fixtures/cdr/conformance/run.mjs --cmd \"node dist/cdr-verify.js {record} --keys {keys} {dir} {strict} --offline\""
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

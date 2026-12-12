@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- CDR v1 conformance suite in `fixtures/cdr/conformance/`: 25 cases (6 must pass, 19 must not) covering an independent
+  issuer, key rotation, revoked and retired keys, a substituted signer, non-RFC 8785 signing, wrong algorithm, manifest
+  mismatch, missing and unlisted files, unsafe paths and schema errors. `run.mjs` checks any verifier's command line
+  against it; `npm run conformance` runs it against this package. The Python twin (0.3.3) also passes all 25.
+- `INDEPENDENT-ISSUER.md`: issue a record with your own key and verify it offline, with no CertifiedData servers. The
+  test suite runs those steps with the network disabled.
+
 ## [0.3.3] - 2026-12-09
 
 ### Fixed

@@ -14,5 +14,8 @@ published seed (see `generate.mjs`). It is not in any production keys document.
 | `canonical-payload.txt` | the exact RFC 8785 bytes that were signed |
 | `keys.json` | the test key, in the published signing-keys.v1 format |
 
+The full conformance suite (25 positive and negative cases, plus a runner for any verifier) is in
+[`conformance/`](conformance/).
+
 Regenerate with `npm run vectors`. Ed25519 signatures are deterministic, so the
 output is byte-for-byte reproducible.

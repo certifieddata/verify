@@ -1,0 +1,48 @@
+{
+  "schema_version": "certifieddata.cdr.envelope.v1",
+  "payload": {
+    "schema_version": "certifieddata.cdr.v1",
+    "record_id": "0b7e3f52-9c1d-4e8a-b6f4-3a2d1c0e9f87",
+    "issued_at": "2026-12-12T09:00:00Z",
+    "issuer": {
+      "name": "Example Independent Lab (test vectors, made up)",
+      "keys_url": "https://example.org/cdr/keys.json"
+    },
+    "assurance_level": "fingerprinted",
+    "dataset": {
+      "name": "tiny-card-transactions",
+      "version": "1.0.0",
+      "description": "The same 20-row test table, fingerprinted by a second, unrelated issuer."
+    },
+    "files": [
+      {
+        "path": "datasheet.txt",
+        "sha256": "bf25ba58f4192f2b807ab0b6389b33548a5eba73c8decc8e4bf81e2ae0b599f3",
+        "size_bytes": 321,
+        "media_type": "text/plain"
+      },
+      {
+        "path": "transactions.csv",
+        "sha256": "eced74e0c8c6720eba5c6a984ff9c9368737aef9b1aea74ad63b90915ff39507",
+        "size_bytes": 598,
+        "media_type": "text/csv"
+      }
+    ],
+    "manifest_sha256": "07d7ab0f6a3e76115dfdf7f30c974db3983c4e1879f216e78fcdc254607261ab",
+    "attests": [
+      "The files listed here had these exact SHA-256 hashes when this record was signed."
+    ],
+    "does_not_attest": [
+      "That the data is accurate, representative or fit for any purpose.",
+      "That the data is free of bias.",
+      "That anyone complies with any law or standard because of this record."
+    ]
+  },
+  "signatures": [
+    {
+      "alg": "Ed25519",
+      "key_id": "example-lab-2026",
+      "value": "rtb-opn25gvKkob5RJS2j8zSxwf6tR2Ui27JY-zR279jkH4erpwyDRoN2RDHqIJd_uJ-TSd9dQcDI9-xdsN2BA"
+    }
+  ]
+}

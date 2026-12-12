@@ -106,6 +106,18 @@ file hashes and the record inside a Croissant file are checked, not its descript
 Test vectors with a published test key live in [`fixtures/cdr/`](fixtures/cdr/).
 Regenerate them with `npm run vectors`.
 
+**Your own issuer, no CertifiedData servers.** [INDEPENDENT-ISSUER.md](INDEPENDENT-ISSUER.md) walks through one party
+signing a folder with its own key and another checking it offline.
+
+**Conformance suite.** [`fixtures/cdr/conformance/`](fixtures/cdr/conformance/) has 25 cases (6 must pass, 19 must not)
+with expected exit codes. Run it against any verifier's command line, in any language:
+
+```bash
+node fixtures/cdr/conformance/run.mjs --cmd "cdr-verify {record} --keys {keys} {dir} {strict} --offline"
+```
+
+This package and the Python twin both pass all 25.
+
 ### Python
 
 The same record and Croissant checks, with the same verdicts and exit codes, are on PyPI:
