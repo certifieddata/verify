@@ -116,7 +116,9 @@ with expected exit codes. Run it against any verifier's command line, in any lan
 node fixtures/cdr/conformance/run.mjs --cmd "cdr-verify {record} --keys {keys} {dir} {strict} --offline"
 ```
 
-This package and the Python twin both pass all 25.
+This package and the Python twin both pass all 25. A case passes only on the right exit code *and* the right verdict word;
+a verifier that crashes or cannot be started scores 0, not a pass (runner exit 2). With this package installed the same runner is
+`cdr-conformance`. Details: [fixtures/cdr/conformance/README.md](fixtures/cdr/conformance/README.md).
 
 ### Python
 

@@ -7,7 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-12-12
+
+### Fixed
+- The conformance runner (`run.mjs`) no longer counts a crash as a rejection. It compared only exit codes, and Python and Node both
+  exit 1 on an uncaught exception, so `python3 -m a_module_that_is_not_installed` scored 11/25 (every INVALID and DATASET_MISMATCH case).
+  A case now passes only on the expected exit code plus the expected verdict word (VALID, INVALID, DATASET_MISMATCH, UNKNOWN_KEY, MALFORMED)
+  on stdout or stderr. A command that cannot start, exits 126 or 127, is killed by a signal, times out, or leaves a traceback or stack trace
+  on stderr is reported as a runtime failure: it scores nothing, and the runner exits 2 (1 means a verifier answered but some cases failed).
+- The runner's usage comment and the docs no longer show `python -m certifieddata_verify.cdr`, which does not exist. The Python twin's
+  command is its console script, `cdr-verify`.
+
 ### Added
+- `cdr-conformance` command and the CDR v1 vectors (`fixtures/cdr/`, without the generators) in the npm package, plus
+  `INDEPENDENT-ISSUER.md`, so `npm i -g @certifieddata/verify` is enough to run the suite against another verifier.
+- Runner options `--timeout <ms>` (default 60000) and `--exit-code-only` (skip the verdict-word check; crash detection stays on).
+- Tests for the runner: missing command, crashing script, traceback after a verdict, exit 127, signal, timeout, wrong verdict word,
+  `python3 -m` of a missing module (all 0/25), the real npm verifier and, in CI's python-twin job, the real Python `cdr-verify` (25/25).
 - CDR v1 conformance suite in `fixtures/cdr/conformance/`: 25 cases (6 must pass, 19 must not) covering an independent
   issuer, key rotation, revoked and retired keys, a substituted signer, non-RFC 8785 signing, wrong algorithm, manifest
   mismatch, missing and unlisted files, unsafe paths and schema errors. `run.mjs` checks any verifier's command line
