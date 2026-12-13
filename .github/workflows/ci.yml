@@ -29,3 +29,24 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm pack --dry-run
+
+  python-twin:
+    name: Conformance, Python twin
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - run: pip install certifieddata-verify
+      - name: Python cdr-verify passes all 25 cases
+        run: node fixtures/cdr/conformance/run.mjs --cmd "cdr-verify {record} --keys {keys} {dir} {strict} --offline"
+      - name: Runner tests, including the Python twin
+        run: |
+          npm run build
+          CDR_PY_VERIFIER="$(command -v cdr-verify)" node --test dist/conformance-runner.test.js

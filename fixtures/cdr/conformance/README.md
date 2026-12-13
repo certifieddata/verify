@@ -4,18 +4,46 @@
 Every key here is a test key derived from a published seed in `generate.mjs`; none of them is in a
 production keys document, and "Example Independent Lab" is made up.
 
-Run it against any verifier's command line. Only the exit code is compared, so it works for any language:
+Run it against any verifier's command line, in any language:
 
 ```bash
+# the npm verifier (npm i -g @certifieddata/verify)
 node run.mjs --cmd "cdr-verify {record} --keys {keys} {dir} {strict} --offline"
+# the Python twin (pip install certifieddata-verify) installs a console script with the same name
+node run.mjs --cmd "cdr-verify {record} --keys {keys} {dir} {strict} --offline"
+# yours
 node run.mjs -- /path/to/your-verifier {record} --keys {keys} {dir} {strict}
 ```
+
+With the npm package installed, `cdr-conformance` is the same runner: `cdr-conformance --cmd "your-verifier {record} --keys {keys} {dir} {strict}"`.
+The Python twin has no `python -m` entry point; use its `cdr-verify` command.
 
 `{dir}` becomes `--dir <folder>` (or `--record-only` when a case has no folder) and `{strict}` becomes
 `--strict` when a case asks for it. Rename those flags with `--dir-flag`, `--record-only-flag` and
 `--strict-flag`. Add `--json` for a machine-readable report or `--only id,id` to run a few cases.
 
-Exit codes: 0 VALID, 1 INVALID or DATASET_MISMATCH, 2 UNKNOWN_KEY, 3 MALFORMED.
+## What a verifier has to do
+
+A case passes only when the verifier does both of these:
+
+1. **Exit with the expected code:** 0 VALID, 1 INVALID or DATASET_MISMATCH, 2 UNKNOWN_KEY, 3 MALFORMED.
+2. **Say the verdict:** print exactly one of the words `VALID`, `INVALID`, `DATASET_MISMATCH`, `UNKNOWN_KEY`,
+   `MALFORMED` on stdout or stderr, as a plain line (`✗ INVALID  record ...`) or in `--json` output
+   (`"verdict":"INVALID"`). Both of our verifiers already do. The word must be the expected one, and no other
+   verdict word may appear in the same run (INVALID and DATASET_MISMATCH share exit code 1, so the word is what tells them apart).
+
+A crash is not a rejection. These are counted as **runtime failures**, never as a pass, whatever exit code they leave:
+
+- the command cannot be started (not found, not executable, exit 126 or 127), is killed by a signal, or runs past `--timeout`
+- an uncaught exception or stack trace on stderr: a Python `Traceback` or `ModuleNotFoundError`, a Node `Cannot find module`
+  or `at file:line:col` trace, a panic, and similar
+
+Python and Node both exit 1 on an uncaught exception, which looks exactly like INVALID. That is why an earlier version of this
+runner scored a command that did not exist (`python3 -m some_module_that_is_not_installed`) at 11/25. It now scores it 0/25.
+
+The runner exits 0 when every case passes, 1 when a verifier answered but some cases failed, 2 when it crashed or could not run
+(with a RUNTIME FAILURE message on stderr, separate from the case list), and 64 on a usage error.
+`--exit-code-only` skips the verdict-word check for a verifier that cannot print one; crash detection stays on.
 
 | Case | Expected | What it checks |
 |---|---|---|

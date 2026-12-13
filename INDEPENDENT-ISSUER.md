@@ -68,8 +68,8 @@ The conformance suite has cases for all three.
 
 ## Writing your own verifier or issuer
 
-Run the [conformance suite](fixtures/cdr/conformance/) against it. It is 25 cases with expected exit codes and
-needs only your command line:
+Run the [conformance suite](fixtures/cdr/conformance/) against it. It is 25 cases with expected exit codes and verdict
+words, and needs only your command line. A verifier that crashes or cannot start scores 0, never a pass:
 
 ```bash
 node fixtures/cdr/conformance/run.mjs --cmd "your-verifier {record} --keys {keys} {dir} {strict}"
