@@ -2,10 +2,10 @@
 // that crashed. A crash is never a pass, whatever exit code it leaves behind.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync, mkdtempSync, rmSync, chmodSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, posix } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -149,19 +149,12 @@ test("runner: the real Python cdr-verify scores every case", { skip: !pyVerifier
   assert.equal(r.status, 0);
 });
 
-test("package: the conformance suite and the cdr-conformance command ship in the tarball", () => {
-  const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as { bin: Record<string, string>; version: string };
+test("package.json declares the cdr-conformance command and ships the vectors", () => {
+  // The tarball contents are checked by scripts/check-pack.mjs (npm run check:pack) after the tests,
+  // because npm pack can run prepare and rebuild dist/ while other test files use it.
+  const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as { bin: Record<string, string>; files: string[] };
   assert.equal(pkg.bin["cdr-conformance"], "fixtures/cdr/conformance/run.mjs");
-  const out = execFileSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], { cwd: root, encoding: "utf8", shell: process.platform === "win32" });
-  const files = (JSON.parse(out) as { files: { path: string }[] }[])[0].files.map((f) => f.path);
-  for (const f of ["fixtures/cdr/conformance/run.mjs", "fixtures/cdr/conformance/manifest.json", "fixtures/cdr/conformance/README.md", "fixtures/cdr/valid.cdr.json", "fixtures/cdr/keys.json", "fixtures/cdr/data/transactions.csv"]) {
-    assert.ok(files.includes(f), f + " is in the package");
-  }
-  assert.ok(!files.some((f) => /generate\.mjs$/.test(f)), "generators stay out of the package");
-  // Every file the manifest points at is in the package.
-  const manifest = JSON.parse(readFileSync(join(suite, "manifest.json"), "utf8")) as { cases: { record: string; keys: string; dir: string | null }[] };
-  const inPkg = (p: string) => { const n = posix.normalize("fixtures/cdr/conformance/" + p); return files.includes(n) || files.some((f) => f.startsWith(n + "/")); };
-  for (const c of manifest.cases) for (const p of [c.record, c.keys, c.dir]) if (p) assert.ok(inPkg(p), p);
+  assert.ok(pkg.files.includes("fixtures/cdr/"));
 });
 
 test("package: run.mjs is executable so the cdr-conformance bin works", { skip: process.platform === "win32" }, () => {

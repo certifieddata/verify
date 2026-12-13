@@ -72,7 +72,8 @@
     "fixtures": "node fixtures/generate.mjs",
     "prepublishOnly": "npm run build && npm test",
     "vectors": "npm run build && node fixtures/cdr/generate.mjs && node fixtures/cdr/conformance/generate.mjs",
-    "conformance": "npm run build && node fixtures/cdr/conformance/run.mjs --cmd \"node dist/cdr-verify.js {record} --keys {keys} {dir} {strict} --offline\""
+    "conformance": "npm run build && node fixtures/cdr/conformance/run.mjs --cmd \"node dist/cdr-verify.js {record} --keys {keys} {dir} {strict} --offline\"",
+    "check:pack": "node scripts/check-pack.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

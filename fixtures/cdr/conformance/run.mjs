@@ -137,4 +137,5 @@ else {
       (first.stderr ? "stderr of the first crash:\n" + String(first.stderr).trim().split("\n").slice(-6).map((l) => "  " + l).join("\n") + "\n" : ""));
   }
 }
-process.exit(code);
+// Not process.exit(): on a pipe it can cut off a long --json report before it is flushed.
+process.exitCode = code;
