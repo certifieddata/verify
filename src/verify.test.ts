@@ -94,7 +94,7 @@ test("rejects a cdm-evidence-* signing key for certificates even if products lis
 test("rejects a key whose explicit products scope excludes certificates", async () => {
   const cert = await loadJson<Certificate>("valid-cert.json");
   const keys = await loadJson<KeyDoc>("keys.json");
-  keys.keys[0].products = ["payment_receipts"];
+  keys.keys[0].products = ["portable_evidence"];
   const res = await verifyCertificate(cert, keys);
   assert.equal(res.verdict, "UNKNOWN_KEY");
   assert.equal(res.checks.key_trust, "fail");

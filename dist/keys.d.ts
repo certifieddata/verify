@@ -24,7 +24,7 @@ export interface LoadKeysOptions {
 export declare function loadKeys(opts?: LoadKeysOptions): Promise<KeyDoc>;
 export declare function findKey(doc: KeyDoc, keyId: string): KeyEntry | undefined;
 export declare const CDM_EVIDENCE_KEY_ID_PREFIX = "cdm-evidence-";
-export declare const CORE_SIGNING_KEY_PRODUCTS: readonly ["certificates", "decisions", "datasets", "payment_receipts", "evidence_bundles"];
+export declare const CORE_SIGNING_KEY_PRODUCTS: readonly ["certificates", "decisions", "datasets"];
 export declare const CDM_EVIDENCE_KEY_PRODUCTS: readonly ["portable_evidence", "cdm_receipts", "cdm_dataset_records"];
 export declare function isCdmEvidenceKeyId(keyId: string | null | undefined): boolean;
 /**

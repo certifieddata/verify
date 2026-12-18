@@ -74,8 +74,6 @@ export const CORE_SIGNING_KEY_PRODUCTS = [
     "certificates",
     "decisions",
     "datasets",
-    "payment_receipts",
-    "evidence_bundles",
 ];
 export const CDM_EVIDENCE_KEY_PRODUCTS = [
     "portable_evidence",

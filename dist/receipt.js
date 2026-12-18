@@ -151,7 +151,7 @@ export function verifyReceiptEnvelope(env, publicKeyPem) {
         result.key_id = declaredKeyId;
         result.checks.key_trust = "fail";
         result.verdict = "UNKNOWN_KEY";
-        result.reason = `key_id ${declaredKeyId} is not scoped for payment_receipts`;
+        result.reason = `key_id ${declaredKeyId} is not scoped for payment receipts`;
         return result;
     }
     let publicKey;
