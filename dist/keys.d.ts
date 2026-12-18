@@ -23,4 +23,14 @@ export interface LoadKeysOptions {
 }
 export declare function loadKeys(opts?: LoadKeysOptions): Promise<KeyDoc>;
 export declare function findKey(doc: KeyDoc, keyId: string): KeyEntry | undefined;
+export declare const CDM_EVIDENCE_KEY_ID_PREFIX = "cdm-evidence-";
+export declare const CORE_SIGNING_KEY_PRODUCTS: readonly ["certificates", "decisions", "datasets", "payment_receipts", "evidence_bundles"];
+export declare const CDM_EVIDENCE_KEY_PRODUCTS: readonly ["portable_evidence", "cdm_receipts", "cdm_dataset_records"];
+export declare function isCdmEvidenceKeyId(keyId: string | null | undefined): boolean;
+/**
+ * Products a key is allowed to sign. A CDM evidence key (`cdm-evidence-*`) is
+ * always restricted to CDM products; an explicit `products` list cannot widen it.
+ */
+export declare function productsForKey(key: Pick<KeyEntry, "key_id" | "products">): string[];
+export declare function keyMaySign(key: Pick<KeyEntry, "key_id" | "products">, product: string): boolean;
 //# sourceMappingURL=keys.d.ts.map

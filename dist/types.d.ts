@@ -22,6 +22,8 @@ export interface KeyEntry {
     /** "retired" when the key id came from retired[], "revoked" when from revoked[] or a per-key revoked_at. */
     revoked_via?: "revoked" | "retired";
     label?: string;
+    /** Optional product scope published in signing-keys.json. */
+    products?: string[];
 }
 export interface KeyDoc {
     issuer: string;

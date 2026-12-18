@@ -31,7 +31,7 @@
 import { createPublicKey, verify as cryptoVerify } from "node:crypto";
 import { canonicalizeToBytes } from "./canonicalize.js";
 import { sha256File, formatDigest } from "./hash.js";
-import { findKey } from "./keys.js";
+import { findKey, keyMaySign } from "./keys.js";
 /** True when doc is a v2 envelope or a bare v2 payload carrying a sibling signature. */
 export function isCertV2(doc) {
     if (!doc || typeof doc !== "object")
@@ -116,7 +116,7 @@ export async function verifyCertificateV2(doc, trustedKeys, datasetPath) {
         return finish(result, "MALFORMED", `envelope names key_id ${env.envelope_key_id} but the signed payload names ${keyId}`);
     }
     const key = findKey(trustedKeys, keyId);
-    if (!key || key.revoked_at || !isEd25519(key.algorithm)) {
+    if (!key || key.revoked_at || !isEd25519(key.algorithm) || !keyMaySign(key, "certificates")) {
         result.checks.key_trust = "fail";
         const reason = !key
             ? `key_id ${keyId} not in trusted keys`
@@ -124,7 +124,9 @@ export async function verifyCertificateV2(doc, trustedKeys, datasetPath) {
                 ? key.revoked_via === "retired"
                     ? `key_id ${keyId} is retired (listed in retired[]); this verifier fails certificates signed by retired keys, like revoked ones`
                     : `key_id ${keyId} was revoked at ${key.revoked_at}`
-                : `key ${keyId} is not ed25519`;
+                : !isEd25519(key.algorithm)
+                    ? `key ${keyId} is not ed25519`
+                    : `key_id ${keyId} is not scoped for certificates`;
         return finish(result, "UNKNOWN_KEY", reason);
     }
     result.checks.key_trust = "pass";
