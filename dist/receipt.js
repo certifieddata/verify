@@ -17,6 +17,7 @@
 import { createHash, createPublicKey, verify as cryptoVerify } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { canonicalizeToBytes } from "./canonicalize.js";
+import { isCdmEvidenceKeyId } from "./keys.js";
 export const DEFAULT_RECEIPT_API = "https://certifieddata.io/api/payments/verify";
 export const DEFAULT_RECEIPT_KEY_URL = "https://certifieddata.io/.well-known/certifieddata-public-key.pem";
 /** Payload values arrive as strings or numbers depending on the issuing path. */
@@ -143,6 +144,14 @@ export function verifyReceiptEnvelope(env, publicKeyPem) {
     if (!env.signatureB64) {
         result.reason =
             "no signature present — the verify endpoint predates signature exposure, or the local file omitted it";
+        return result;
+    }
+    const declaredKeyId = asString(p.key_id) ?? asString(p.signing_key_id) ?? asString(env.keyId);
+    if (declaredKeyId && isCdmEvidenceKeyId(declaredKeyId)) {
+        result.key_id = declaredKeyId;
+        result.checks.key_trust = "fail";
+        result.verdict = "UNKNOWN_KEY";
+        result.reason = `key_id ${declaredKeyId} is not scoped for payment receipts`;
         return result;
     }
     let publicKey;

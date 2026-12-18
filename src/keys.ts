@@ -78,6 +78,36 @@ export function findKey(doc: KeyDoc, keyId: string): KeyEntry | undefined {
   return doc.keys.find((k) => k.key_id === keyId);
 }
 
+export const CDM_EVIDENCE_KEY_ID_PREFIX = "cdm-evidence-";
+export const CORE_SIGNING_KEY_PRODUCTS = [
+  "certificates",
+  "decisions",
+  "datasets",
+] as const;
+export const CDM_EVIDENCE_KEY_PRODUCTS = [
+  "portable_evidence",
+  "cdm_receipts",
+  "cdm_dataset_records",
+] as const;
+
+export function isCdmEvidenceKeyId(keyId: string | null | undefined): boolean {
+  return (keyId ?? "").trim().toLowerCase().startsWith(CDM_EVIDENCE_KEY_ID_PREFIX);
+}
+
+/**
+ * Products a key is allowed to sign. A CDM evidence key (`cdm-evidence-*`) is
+ * always restricted to CDM products; an explicit `products` list cannot widen it.
+ */
+export function productsForKey(key: Pick<KeyEntry, "key_id" | "products">): string[] {
+  if (isCdmEvidenceKeyId(key.key_id)) return [...CDM_EVIDENCE_KEY_PRODUCTS];
+  if (Array.isArray(key.products) && key.products.length > 0) return [...key.products];
+  return [...CORE_SIGNING_KEY_PRODUCTS];
+}
+
+export function keyMaySign(key: Pick<KeyEntry, "key_id" | "products">, product: string): boolean {
+  return productsForKey(key).includes(product);
+}
+
 /**
  * Two dialects are in circulation and both have to work:
  *
@@ -116,6 +146,7 @@ function parseKeyDoc(body: string): KeyDoc {
       algorithm: String(raw.algorithm ?? "").toLowerCase() as "ed25519",
       revoked_at: (raw.revoked_at as string | null | undefined) ?? revokedAtFor.get(keyId)?.at ?? null,
       revoked_via: raw.revoked_at ? "revoked" : revokedAtFor.get(keyId)?.via,
+      ...(Array.isArray(raw.products) ? { products: raw.products.filter((p): p is string => typeof p === "string") } : {}),
     };
   });
 

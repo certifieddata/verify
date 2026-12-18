@@ -12,6 +12,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { isAbsolute, join, normalize, sep } from "node:path";
 import { canonicalizeToBytes } from "./canonicalize.js";
 import { verifyEd25519 } from "./manifest.js";
+import { keyMaySign } from "./keys.js";
 import type { KeyDoc } from "./types.js";
 
 export const CDR_PAYLOAD_VERSION = "certifieddata.cdr.v1";
@@ -245,6 +246,7 @@ export async function verifyCdr(doc: unknown, keys: KeyDoc, opts: VerifyCdrOptio
     if (!key) { out.checks.push({ name, result: "skipped", detail: "key not in any keys document supplied" }); unknown++; continue; }
     if (key.revoked_at) { out.checks.push({ name, result: "fail", detail: revokedDetail(key) }); bad = true; continue; }
     if (key.algorithm && key.algorithm !== "ed25519") { out.checks.push({ name, result: "fail", detail: `key algorithm ${key.algorithm}` }); bad = true; continue; }
+    if (!keyMaySign(key, "datasets") && !keyMaySign(key, "cdm_dataset_records")) { out.checks.push({ name, result: "fail", detail: `key ${s.key_id} is not scoped for dataset records` }); bad = true; continue; }
     let ok = false;
     try { ok = verifyEd25519(bytes, s.value, key.public_key); } catch (e) { out.checks.push({ name, result: "fail", detail: (e as Error).message }); bad = true; continue; }
     out.checks.push({ name, result: ok ? "pass" : "fail" });

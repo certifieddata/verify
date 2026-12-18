@@ -66,4 +66,36 @@ test("rejects a revoked key", async () => {
     assert.equal(r.verdict, "UNKNOWN_KEY");
     assert.match(r.reason, /revoked/);
 });
+test("rejects a cdm-evidence-* signing key for certificates even if products lists certificates", async () => {
+    const cert = await loadJson("valid-cert.json");
+    const keys = await loadJson("keys.json");
+    const cdmKeyId = "cdm-evidence-2026-01";
+    cert.key_id = cdmKeyId;
+    keys.keys[0].key_id = cdmKeyId;
+    keys.keys[0].products = ["certificates", "portable_evidence"];
+    const res = await verifyCertificate(cert, keys);
+    assert.equal(res.verdict, "UNKNOWN_KEY");
+    assert.equal(res.checks.key_trust, "fail");
+    assert.match(res.reason, /not scoped for certificates/);
+});
+test("rejects a key whose explicit products scope excludes certificates", async () => {
+    const cert = await loadJson("valid-cert.json");
+    const keys = await loadJson("keys.json");
+    keys.keys[0].products = ["portable_evidence"];
+    const res = await verifyCertificate(cert, keys);
+    assert.equal(res.verdict, "UNKNOWN_KEY");
+    assert.equal(res.checks.key_trust, "fail");
+    assert.match(res.reason, /not scoped for certificates/);
+});
+test("reports revocation before key scope on a revoked cdm-evidence-* key", async () => {
+    const cert = await loadJson("valid-cert.json");
+    const keys = await loadJson("keys.json");
+    const cdmKeyId = "cdm-evidence-2026-01";
+    cert.key_id = cdmKeyId;
+    keys.keys[0].key_id = cdmKeyId;
+    keys.keys[0].revoked_at = "2026-12-01T00:00:00Z";
+    const res = await verifyCertificate(cert, keys);
+    assert.equal(res.verdict, "UNKNOWN_KEY");
+    assert.match(res.reason, /revoked/);
+});
 //# sourceMappingURL=verify.test.js.map

@@ -69,6 +69,34 @@ export async function loadKeys(opts = {}) {
 export function findKey(doc, keyId) {
     return doc.keys.find((k) => k.key_id === keyId);
 }
+export const CDM_EVIDENCE_KEY_ID_PREFIX = "cdm-evidence-";
+export const CORE_SIGNING_KEY_PRODUCTS = [
+    "certificates",
+    "decisions",
+    "datasets",
+];
+export const CDM_EVIDENCE_KEY_PRODUCTS = [
+    "portable_evidence",
+    "cdm_receipts",
+    "cdm_dataset_records",
+];
+export function isCdmEvidenceKeyId(keyId) {
+    return (keyId ?? "").trim().toLowerCase().startsWith(CDM_EVIDENCE_KEY_ID_PREFIX);
+}
+/**
+ * Products a key is allowed to sign. A CDM evidence key (`cdm-evidence-*`) is
+ * always restricted to CDM products; an explicit `products` list cannot widen it.
+ */
+export function productsForKey(key) {
+    if (isCdmEvidenceKeyId(key.key_id))
+        return [...CDM_EVIDENCE_KEY_PRODUCTS];
+    if (Array.isArray(key.products) && key.products.length > 0)
+        return [...key.products];
+    return [...CORE_SIGNING_KEY_PRODUCTS];
+}
+export function keyMaySign(key, product) {
+    return productsForKey(key).includes(product);
+}
 /**
  * Two dialects are in circulation and both have to work:
  *
@@ -103,6 +131,7 @@ function parseKeyDoc(body) {
             algorithm: String(raw.algorithm ?? "").toLowerCase(),
             revoked_at: raw.revoked_at ?? revokedAtFor.get(keyId)?.at ?? null,
             revoked_via: raw.revoked_at ? "revoked" : revokedAtFor.get(keyId)?.via,
+            ...(Array.isArray(raw.products) ? { products: raw.products.filter((p) => typeof p === "string") } : {}),
         };
     });
     return { ...parsed, issuer: String(parsed.issuer ?? ""), keys };

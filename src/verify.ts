@@ -8,7 +8,7 @@
 import { createPublicKey, verify as cryptoVerify } from "node:crypto";
 import { canonicalizeToBytes } from "./canonicalize.js";
 import { sha256File, formatDigest, parseDigest } from "./hash.js";
-import { findKey } from "./keys.js";
+import { findKey, keyMaySign } from "./keys.js";
 import { REQUIRED_CERT_FIELDS } from "./types.js";
 import type { Certificate, KeyDoc, VerifyResult } from "./types.js";
 
@@ -32,7 +32,7 @@ export async function verifyCertificate(
   result.columns = cert.columns;
 
   const key = findKey(trustedKeys, cert.key_id);
-  if (!key || key.revoked_at || key.algorithm !== "ed25519") {
+  if (!key || key.revoked_at || key.algorithm !== "ed25519" || !keyMaySign(key, "certificates")) {
     result.checks.key_trust = "fail";
     const reason = !key
       ? `key_id ${cert.key_id} not in trusted keys`
@@ -40,7 +40,9 @@ export async function verifyCertificate(
         ? key.revoked_via === "retired"
           ? `key_id ${cert.key_id} is retired (listed in retired[]); this verifier fails certificates signed by retired keys, like revoked ones`
           : `key_id ${cert.key_id} was revoked at ${key.revoked_at}`
-        : `key ${cert.key_id} is not ed25519`;
+        : key.algorithm !== "ed25519"
+          ? `key ${cert.key_id} is not ed25519`
+          : `key_id ${cert.key_id} is not scoped for certificates`;
     return finish(result, "UNKNOWN_KEY", reason);
   }
   result.checks.key_trust = "pass";
