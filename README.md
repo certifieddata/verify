@@ -103,6 +103,10 @@ A pass means the listed files are the ones that were signed, by a key you chose 
 accurate, fair or legal to use. [SECURITY.md](SECURITY.md) lists what is and is not covered, including that only the
 file hashes and the record inside a Croissant file are checked, not its descriptions or licences.
 
+Keys are scoped by product. In the published key registry a key id starting with `cdm-evidence-` may sign only the CDM
+products, whatever its `products` list says; any other key may sign the products it lists, or the core products when it lists
+none. A signature from a key that is out of scope for that kind of record fails, even if the signature itself is valid.
+
 Test vectors with a published test key live in [`fixtures/cdr/`](fixtures/cdr/).
 Regenerate them with `npm run vectors`.
 

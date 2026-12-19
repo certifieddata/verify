@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-12-19
+
+### Security
+- Signing-key product scope is now enforced (already in `src/`, unreleased until now). A registry key whose id starts with
+  `cdm-evidence-` (case-insensitive) is restricted to the CDM products (`portable_evidence`, `cdm_receipts`,
+  `cdm_dataset_records`); an explicit `products` list cannot widen it. Any other key may sign the products in its `products`
+  list, or `certificates`, `decisions` and `datasets` when it lists none.
+- Certificates (`cert.v2` and v1) fail with UNKNOWN_KEY unless the key may sign `certificates`.
+- Dataset records (CDR) fail a signature whose key may sign neither `datasets` nor `cdm_dataset_records` ("not scoped for dataset
+  records"), and croissant files that carry a record follow the same rule. Revocation is still checked first.
+- Payment receipts are refused when the declared signing key is a `cdm-evidence-*` key.
+- `isCdmEvidenceKeyId`, `productsForKey` and `keyMaySign` are exported.
+- `keys[].products` is carried through when the key document is parsed.
+
 ## [0.3.4] - 2026-12-12
 
 ### Fixed
